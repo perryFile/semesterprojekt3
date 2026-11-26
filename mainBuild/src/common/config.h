@@ -14,7 +14,7 @@ inline constexpr const int channels = 1;
 
 inline constexpr const int WINDOW_SIZE = 220;
 inline constexpr const int HOP_SIZE = 11;
-inline constexpr const int nIdBits = 2; //Hvor mange id skal høre for at aktivere.
+inline constexpr const int nIdBits = 5; //Hvor mange id skal høre for at aktivere.
 
 
 inline constexpr double blockDuration = (1.0 / samplerate) * blocksize;

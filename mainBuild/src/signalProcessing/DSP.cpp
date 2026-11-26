@@ -357,10 +357,17 @@ std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::s
                     numStartBitsUDP++;
                     numberOfBlocksWanted = UdpBlockAmount;
                     toner.push_back(tone);
-                }else if(tone == ID[1]) {
+                }
+                else{
+                    numStartBitsUDP = 0;
+                }
+                if(tone == ID[1]) {
                     numStartBitsTCP++;
                     numberOfBlocksWanted = TcpBlockAmount;
                     toner.push_back(tone);
+                }
+                else{
+                    numStartBitsTCP = 0;
                 }
                 
                 if (numStartBitsUDP >= nIdBits) {
