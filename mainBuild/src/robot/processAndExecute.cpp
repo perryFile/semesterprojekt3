@@ -46,7 +46,6 @@ void processAndExecute() {
             float zVel = dP.getZVelocity(robotID);
             float xVel = dP.getXVelocity();
             if(packet[1] == 8 && packet[2] == 8 && packet[3] == 7){
-                std::cout << "Dræb dig selv !" << std::endl;
                 zVel = 0;
                 xVel = -xVel;
             }
