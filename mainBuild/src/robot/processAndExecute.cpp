@@ -22,12 +22,7 @@ void processAndExecute() {
         if (!dP.isValidPacket(robotID, packet)) {
             std::cout << "INVALID\n";
             continue;   // nu er typeControl(packet).value() sikker
-        }
-
-        for(int i : packet){
-            std::cout << i << " ";
-        }
-        std::cout << "\n";
+        }cd 
 
         if (dP.typeControl(packet).value()) {   // TCP
             bool isDuplicate = false;
