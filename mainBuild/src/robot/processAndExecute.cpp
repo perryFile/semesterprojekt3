@@ -16,7 +16,9 @@ void processAndExecute() {
         if (robotID == computerID) continue;   // ignorer eget ekko
 
         dP.setData(packet);
-
+        for (int i : packet){
+            std::cout << i << " " << std::endl;
+        }
         if (!dP.isValidPacket(robotID, packet)) {
             std::cout << "INVALID\n";
             continue;   // nu er typeControl(packet).value() sikker

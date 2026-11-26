@@ -126,7 +126,7 @@ bool DataProcessing::isValidPacket(int robotID, const std::vector<std::int32_t>&
             if (robotType != *type) {
                 return false;   // forkert pakketype til dette ID
             }
-
+            
             // Kun TCP-pakker har en CRC. Retunerer true hvis type er false fordi så har vi udp pakke, ellers hvis type er true tjekker den crc og retunerer den.
             return *type ? crcCheck(inputData) : checkValidUDP(inputData);
         }
