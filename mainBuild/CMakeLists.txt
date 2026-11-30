@@ -40,16 +40,23 @@ add_executable(mainPlayer
 )
 
 # PortAudio stier
-target_include_directories(main PRIVATE
+target_include_directories(robot1 PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/portaudio/include
+)
+target_include_directories(robot2 PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/portaudio/include
 )
 
-target_link_directories(main PRIVATE
+target_link_directories(robot1 PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/portaudio/lib/.libs
+)
+target_link_directories(robot2 PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/portaudio/lib/.libs
 )
 
 # Link PortAudio
-target_link_libraries(main portaudio)
+target_link_libraries(robot1 portaudio)
+target_link_libraries(robot2 portaudio)
 
 target_include_directories(mainPlayer PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/portaudio/include
@@ -62,7 +69,11 @@ target_link_directories(mainPlayer PRIVATE
 target_link_libraries(mainPlayer portaudio)
 
 # ROS 2 dependencies
-ament_target_dependencies(main
+ament_target_dependencies(robot1
+    rclcpp
+    geometry_msgs
+)
+ament_target_dependencies(robot2
     rclcpp
     geometry_msgs
 )
