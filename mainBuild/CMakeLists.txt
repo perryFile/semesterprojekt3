@@ -1,3 +1,4 @@
+#Robot 1
 cmake_minimum_required(VERSION 3.16)
 
 project(mainBuild)
@@ -11,8 +12,8 @@ find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
 #Opret executable
-add_executable(main
-    main.cpp
+add_executable(robot1
+    main_robot1.cpp
     init.cpp
     DSP.cpp
     dataExecution.cpp
@@ -20,6 +21,16 @@ add_executable(main
     physicalLayer.cpp
     queue.cpp
 )
+add_executable(robot2
+    main_robot2.cpp
+    init.cpp
+    DSP.cpp
+    dataExecution.cpp
+    dataProcessing.cpp
+    physicalLayer.cpp
+    queue.cpp
+)
+
 add_executable(mainPlayer
     mainPlayer.cpp
     DSP.cpp
