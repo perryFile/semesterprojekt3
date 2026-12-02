@@ -117,6 +117,6 @@ std::string protocol,
         std::cout << "Please give either UDP or TCP" << std::endl;
         return {};
     }
-
+    
     return tonerProcessed;
 }
