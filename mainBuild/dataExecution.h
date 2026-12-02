@@ -15,6 +15,7 @@ public:
     void handleCommand(int robotID, int command);
     void stopRobot();
     void moveRobot(float xVelocity, float zVelocity);
+    void getCommand(int robotID, int command);
     ~DataExecution() = default;
 
 private:

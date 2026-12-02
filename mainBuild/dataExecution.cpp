@@ -20,7 +20,7 @@ void DataExecution::handleCommand(int robotID, int command) {
     const auto now = std::chrono::steady_clock::now();
 
     switch (command) {
-        case 0: // None
+        case 0: // 
             if (now < disabledUntil) {
                 moveRobot(0.0f, 0.0f); // Bomb aktiv
             } else {
@@ -39,9 +39,26 @@ void DataExecution::handleCommand(int robotID, int command) {
             inverted = !inverted;
             break;
         case 4: // StopAbility
-            std::cout << "Stoppet" << std::endl;
-            stopRobot();
-            rclcpp::shutdown();
+            moveRobot(0.0f, 0.0f); 
             break;
     }
+}
+
+void DataExecution::getCommand(int robotID, int command){
+     switch (command) {
+        case 0: // non?
+            std::cout << "Robot " << robotID << " has no active command." << std::endl;
+            break;
+        case 1: // Bomb
+            std::cout << "Robot " << robotID << " has activated the Bomb ability." << std::endl;
+            break;
+        case 2: // SpeedBoost
+            std::cout << "Robot " << robotID << " has activated the SpeedBoost ability." << std::endl;
+            speedScale = 0.22f / 0.15f;         // 0.15 -> 0.22
+            break;
+        case 3: // InvertedControls
+            std::cout << "Robot " << robotID << " has activated the InvertedControls ability." << std::endl;
+            inverted = !inverted;
+            break;
+
 }

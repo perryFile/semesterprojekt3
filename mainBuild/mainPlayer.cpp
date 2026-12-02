@@ -1,6 +1,7 @@
 #include "DSP.h"
 #include "controller.h"
 #include "dataProcessing.h"
+#include "commando.h"
 #include <iostream>
 #include <vector>
 #include <thread>
@@ -18,6 +19,7 @@ int computerIDtcp = 5;
 
 DSP dsp(blocksize, samplerate, channels, {computerIDudp, computerIDtcp});
 DataProcessing dP;
+commando com;
 std::vector<int> toner = {};
 std::vector<bool> executed = {true, true};
 
@@ -27,135 +29,6 @@ std::mutex mtx;
 
 std::vector<int> dataPlayer1 = {0, 0, 0, 0};
 std::vector<int> dataPlayer2 = {0, 0, 0, 0};
-
-void player1()
-{
-    int playerNumber = 0;
-    int robotIDudp = 0;
-    int robotIDtcp = 1;
-    std::vector<int> data = {0, 0, 0, 0}; 
-    int lastPressedKey = -1;
-
-    Controller input;    
-    while(1)
-    {
-        int pakkenr = 0;
-        switch (input.readKey()) {
-            case Key::Up:
-                mtx.lock();
-                std::cout << "Up arrow pressed" << std::endl;
-                if (lastPressedKey != 1){
-                    lastPressedKey = 1;
-                    dataPlayer1 = {robotIDudp, 7, 7, 7};
-                    executed[playerNumber] = false;
-                }
-                mtx.unlock();
-                break;
-            case Key::Down:
-                mtx.lock();
-                std::cout << "Down arrow pressed" << std::endl;
-                if (lastPressedKey != 2){
-                    lastPressedKey = 2;
-                    std::vector<std::int32_t> dataBeforeCRC = {robotIDtcp, pakkenr/16, pakkenr%16};
-                    std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
-                    std::cout << "crc: " << crc <<std::endl;
-                    dataPlayer1 = {robotIDtcp, pakkenr/16, pakkenr%16, 4, crc/16, crc%16};
-                    std::cout << "player1Data: " << dataPlayer1[0] << ", " << dataPlayer1[1] << ", " << dataPlayer1[2] << ", " << dataPlayer1[3] << std::endl;
-                    executed[playerNumber] = false;
-                }
-                pakkenr++;
-                mtx.unlock();
-                break;
-            case Key::Left:
-                std::cout << "Left arrow pressed" << std::endl;
-                if (lastPressedKey != 3){
-                    lastPressedKey = 3;
-                    dataPlayer1 = {robotIDudp, 15, 15, 15};
-                    executed[playerNumber] = false;
-                }
-                break;
-            case Key::Right:
-                mtx.lock();
-                std::cout << "Right arrow pressed" << std::endl;
-                if (lastPressedKey != 4){
-                    lastPressedKey = 4;
-                    dataPlayer1 = {robotIDudp, 0, 0, 0};
-                    executed[playerNumber] = false;
-                }
-                mtx.unlock();
-                break;
-            default:
-                mtx.lock();
-                std::cout << "Other key pressed" << std::endl;
-                mtx.unlock();
-                break;
-            }
-        
-    }
-
-}
-
-void player2()
-{
-    int playerNumber = 1;
-    int robotIDudp = 2;
-    int robotIDtcp = 3;
-    std::vector<int> data = {0, 0, 0, 0};   
-    int lastPressedKey = -1;
-
-    Controller input;    
-    while(1)
-    {
-        
-        int pakkenr = 0;
-        switch (input.readKey()) {
-            case Key::W:
-                mtx.lock();
-                if (lastPressedKey != 1){
-                    lastPressedKey = 1;
-                    dataPlayer2 = {robotIDudp, 7, 7, 7};
-                    executed[playerNumber] = false;
-                }
-                mtx.unlock();
-                break;
-            case Key::S:
-                mtx.lock();
-                if (lastPressedKey != 2){
-                    lastPressedKey = 2;
-                    dataPlayer2 = {robotIDtcp, pakkenr/16, pakkenr%16, 4, 11, 15};
-                    executed[playerNumber] = false;
-                }
-                pakkenr++;
-                mtx.unlock();
-                break;
-            case Key::A:
-                mtx.lock();
-                if (lastPressedKey != 3){
-                    lastPressedKey = 3;
-                    dataPlayer2 = {robotIDudp, 15, 15, 15};
-                    executed[playerNumber] = false;
-                }
-                mtx.unlock();
-                break;
-            case Key::D:
-                mtx.lock();
-                if (lastPressedKey != 4){
-                    lastPressedKey = 4;
-                    dataPlayer2 = {robotIDudp, 0, 0, 0};
-                    executed[playerNumber] = false;
-                }
-                mtx.unlock();
-                break;
-            default:
-                mtx.lock();
-                std::cout << "Other key pressed" << std::endl;
-                mtx.unlock();
-                break;
-            }
-        
-    }
-
-}
 
 
 
@@ -199,6 +72,23 @@ void playerInput()
             case Key::Left:  player = 0; pressedKey = 3; data = {player1Udp, 15, 15, 15}; break;
             case Key::Right: player = 0; pressedKey = 4; data = {player1Udp, 0, 0, 0}; break;
 
+            case Key::K:    
+                player = 1; pressedKey = 5;
+                {
+                    std::vector<std::int32_t> dataBeforeCRC = {
+                        player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, c.getCommand(0)
+                    };
+                    std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                    std::cout << "crc: " << (int)crc << std::endl;
+
+                    data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, c.getCommand(0), crc/16, crc%16};
+                    std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
+                    pakkenrPlayer1++;
+                    c.removeCommand(0);
+                }
+                
+                break;
+
             case Key::W:     player = 1; pressedKey = 1; data = {player2Udp, 7, 7, 7}; break;
 
             case Key::S:
@@ -218,6 +108,23 @@ void playerInput()
             case Key::A:     player = 1; pressedKey = 3; data = {player2Udp, 15, 15, 15}; break;
             case Key::D:     player = 1; pressedKey = 4; data = {player2Udp, 0, 0, 0}; break;
 
+            case Key::Q:    
+                player = 0; pressedKey = 5;
+                {
+                    std::vector<std::int32_t> dataBeforeCRC = {
+                        player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, c.getCommand(1)
+                    };
+                    std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                    std::cout << "crc: " << (int)crc << std::endl;
+
+                    data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, c.getCommand(1), crc/16, crc%16};
+                    std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
+                    pakkenrPlayer1++;
+                    c.removeCommand(1);
+                }
+                
+                break;
+
             case Key::Other:
                 std::cout << "Other key pressed\n";
                 continue;
@@ -236,6 +143,31 @@ void playerInput()
     }
 }
 
+void abilityTimer(){
+    int counter = 0;
+    int Player = random() % 2; // Randomly choose which player starts
+
+    while (true){
+        std::this_thread::sleep_for(std::chrono::milliseconds(30000)); // 30 seconds
+        {
+            c.choseCommand(Player);
+            dE.getCommand(Player, c.getCommand(Player));
+            counter++;
+            if (counter % 2 == 0) {
+                Player = 1 - Player; // Switch player every 2 rounds
+            }
+        }
+
+    }
+
+}
+
+void ackListener(){
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000)); 
+    
+
+}
 
 void queue()
 {
@@ -287,8 +219,10 @@ void playTones()
 int main()
 {
     std::thread t1(playerInput);
+    std::thread t2(abilityTimer);
     std::thread t3(queue);
     std::thread t4(playTones);
+    
     bool run = true;
     while (run) {
         {
@@ -300,6 +234,7 @@ int main()
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     t1.join();
+    t2.join();
     t3.join();
     t4.join();
 

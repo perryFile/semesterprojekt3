@@ -80,6 +80,12 @@ Key Controller::readKey() const {
         case 'd':
         case 'D':
             return Key::D;
+        case 'k':
+        case 'K':
+            return Key::K;
+        case 'q':
+        case 'Q':   
+            return Key::Q; 
     }
 
     // Arrow key controls
