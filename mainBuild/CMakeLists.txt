@@ -38,6 +38,10 @@ add_executable(mainPlayer
     controller.cpp
     joystickSerial.cpp
     dataProcessing.cpp
+    dataExecution.cpp
+    physicalLayer.cpp
+    queue.cpp
+    commando.cpp
 )
 
 # PortAudio stier
@@ -75,6 +79,11 @@ ament_target_dependencies(robot1
     geometry_msgs
 )
 ament_target_dependencies(robot2
+    rclcpp
+    geometry_msgs
+)
+
+ament_target_dependencies(mainPlayer
     rclcpp
     geometry_msgs
 )

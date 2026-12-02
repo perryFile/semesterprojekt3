@@ -18,8 +18,15 @@
 
 int samplerate = 8000; 
 double toneDuration = 0.07;
+const std::int32_t computerID = 4;
 const std::int32_t computerIDudp = 4;
 const std::int32_t computerIDtcp = 5;
+const int blocksize = 379;
+const int channels = 1;
+Queue pLTodP;
+Queue dPTopL;
+Queue dPToDE;
+std::thread t5;
 
 DSP dsp(blocksize, samplerate, channels, {computerIDudp, computerIDtcp});
 DataProcessing dP;
@@ -201,11 +208,11 @@ void ackListener(){
         std::vector<int> toner = pL.listen(samplerate, toneDuration); 
         if (dP.validateAck(toner, computerID, ack.robotID, ack.packetNumber)) {
             std::cout << "ACK received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
-            ackRecieved = true;
+            ackReceived = true;
         } 
         auto timeNow = std::chrono::system_clock::now();
         if(timeNow-startTime > std::chrono::seconds(3)){
-            ackReiceived = true;
+            ackReceived = true;
         }
     }
 }
@@ -222,7 +229,7 @@ void queue()
                 
                 if(data[0]==player1Tcp || data[0]==player2Tcp){
                     // fjern alle UDP-pakker
-                    queueList.erase();
+                    queueList.clear();
                     // læg TCP-pakken forrest
                     queueList.push_front(data);
                 }else {
@@ -264,10 +271,9 @@ void playTones()
             continue;
         }
         if(dataCopy.size() == 6){
-            std::thread t5(ackListener);
+            t5 = std::thread(ackListener);
         }
-        
-        if(ackReceived){
+        else if(ackReceived){
             ackReceived = false;
             t5.join();
         }
