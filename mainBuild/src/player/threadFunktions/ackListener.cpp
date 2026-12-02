@@ -2,6 +2,7 @@
 #include "player/playerSharedState.h"
 #include "common/config.h"
 #include "player/controller.h"
+#include "player/playerConfig.h"
 
 #include <iostream>
 #include <vector>
@@ -32,9 +33,9 @@ void ackListener(std::vector<int> data, std::atomic<bool>& ackReceived,
     while (!ackReceived){
         if(state == State::LISTEN){
             std::this_thread::sleep_for(
-            std::chrono::milliseconds(timeToAck));
+            std::chrono::milliseconds(timeToAck-100)); //Starts 100 miliseconds before the timeout, to give the robot time to send the ack.
             auto deadline = std::chrono::steady_clock::now()
-                + std::chrono::seconds(3);
+                + std::chrono::milliseconds(deadline_variable);
             mtx.lock();
             std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
             mtx.unlock();
