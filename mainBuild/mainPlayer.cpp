@@ -25,12 +25,10 @@ const int blocksize = 379;
 const int channels = 1;
 Queue pLTodP;
 Queue dPTopL;
-Queue dPToDE;
 std::thread t5;
 
 DSP dsp(blocksize, samplerate, channels, {computerIDudp, computerIDtcp});
 DataProcessing dP;
-DataExecution dE;
 PhysicalLayer pL(pLTodP, dPTopL, blocksize, samplerate, channels, {computerIDudp, computerIDtcp});
 commando c;
 
@@ -187,8 +185,8 @@ void abilityTimer(){
 
     while (true){
         std::this_thread::sleep_for(std::chrono::milliseconds(30000)); // 30 seconds
+        std::lock_guard<std::mutex> lock(mtx);
         c.choseCommand(Player);
-        dE.getCommand(Player, c.getCommand(Player));
         counter++;
         if (counter % 2 == 0) {
             Player = 3 - Player; // Switch player every 2 rounds
@@ -203,9 +201,11 @@ void ackListener(){
     int ackRetries = 0;
     std::this_thread::sleep_for(std::chrono::milliseconds(2000)); 
     auto startTime = std::chrono::system_clock::now();
+    mtx.lock();
     while (!ackReceived){
-        std::lock_guard<std::mutex> lock(mtx);
+    mtx.unlock();
         std::vector<int> toner = pL.listen(samplerate, toneDuration); 
+        std::lock_guard<std::mutex> lock(mtx);
         if (dP.validateAck(toner, computerID, ack.robotID, ack.packetNumber)) {
             std::cout << "ACK received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
             ackReceived = true;
