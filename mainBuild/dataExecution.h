@@ -3,25 +3,31 @@
 #define DATAEXECUTION_H
 
 #include <memory>
-#include <vector>
+#include <chrono>
 #include <rclcpp/rclcpp.hpp>
 #include <geometry_msgs/msg/twist_stamped.hpp>
-#include "dataProcessing.h"
 
 
 class DataExecution {
+
 public:
-    DataExecution(float xVelocity = 0.0f, float zVelocity = 0.0f);
-    void moveRobot(float xVelocity, float zVelocity);
+    DataExecution();
+    void handleCommand(int robotID, int command);
     void stopRobot();
-    void readCommand(struct TcpPacket packet);
+    void moveRobot(float xVelocity, float zVelocity);
+    void getCommand(int robotID, int command);
     ~DataExecution() = default;
 
 private:
-    float xVelocity;
-    float zVelocity;
+    geometry_msgs::msg::TwistStamped msg;
     std::shared_ptr<rclcpp::Node> node_;
     rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr pub_;
+
+    std::chrono::steady_clock::time_point disabledUntil{};
+    float speedScale = 1.0f;
+    float baseXVelocity = 0.15f;
+    bool inverted = false;
+
 };
 
 #endif // DATAEXECUTION_H

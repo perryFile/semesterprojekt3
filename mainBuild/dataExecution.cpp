@@ -1,19 +1,10 @@
-
 #include "dataExecution.h"
-#include <chrono>
-#include <thread>
 
-using namespace std::chrono_literals;
-
-DataExecution::DataExecution(float xVelocity, float zVelocity)
-    : xVelocity(xVelocity),
-      zVelocity(zVelocity),
-      node_(rclcpp::Node::make_shared("data_execution")),
+DataExecution::DataExecution()
+    : node_(rclcpp::Node::make_shared("data_execution")),
       pub_(node_->create_publisher<geometry_msgs::msg::TwistStamped>("/cmd_vel", 10)) {}
 
-
 void DataExecution::moveRobot(float xVelocity, float zVelocity) {
-    geometry_msgs::msg::TwistStamped msg;
     msg.header.stamp = node_->now();
     msg.header.frame_id = "base_link";
     msg.twist.linear.x = xVelocity;
@@ -25,26 +16,49 @@ void DataExecution::stopRobot() {
     moveRobot(0.0f, 0.0f);
 }
 
-void DataExecution::readCommand(struct TcpPacket packet) {
-    switch (packet.command) {
-        case 0: // Bomb
-            // Disable controls for a short duration
+void DataExecution::handleCommand(int robotID, int command) {
+    const auto now = std::chrono::steady_clock::now();
+
+    switch (command) {
+        case 0: // 
+            if (now < disabledUntil) {
+                moveRobot(0.0f, 0.0f); // Bomb aktiv
+            } else {
+                const float xVel = (inverted ? -baseXVelocity : baseXVelocity) * speedScale;
+                moveRobot(xVel, 0.0f); 
+            }
+            break;
+        case 1: // Bomb
+            disabledUntil = now + std::chrono::seconds(3);
             moveRobot(0.0f, 0.0f);
-            std::this_thread::sleep_for(3s); // Robot is disabled for 3 seconds
             break;
-        case 1: // Speed boost
-            xVelocity = 0.22f; // Set to maximum speed
-            moveRobot(xVelocity, 0.0f);
+        case 2: // SpeedBoost
+            speedScale = 0.22f / 0.15f;         // 0.15 -> 0.22
             break;
-        case 2: // Inverted controls
-            // Invert the x-velocity for a short duration
-            moveRobot(-xVelocity, 0.0f);
+        case 3: // InvertedControls
+            inverted = !inverted;
             break;
-        case 3: // Stop ability
-            xVelocity = 0.15f;
-            break;
-        default:
-            RCLCPP_WARN(node_->get_logger(), "Unknown command received: %d", packet.command);
+        case 4: // StopAbility
+            moveRobot(0.0f, 0.0f); 
             break;
     }
+}
+
+void DataExecution::getCommand(int robotID, int command){
+     switch (command) {
+        case 0: // non?
+            std::cout << "Robot " << robotID << " has no active command." << std::endl;
+            break;
+        case 1: // Bomb
+            std::cout << "Robot " << robotID << " has activated the Bomb ability." << std::endl;
+            break;
+        case 2: // SpeedBoost
+            std::cout << "Robot " << robotID << " has activated the SpeedBoost ability." << std::endl;
+            speedScale = 0.22f / 0.15f;         // 0.15 -> 0.22
+            break;
+        case 3: // InvertedControls
+            std::cout << "Robot " << robotID << " has activated the InvertedControls ability." << std::endl;
+            inverted = !inverted;
+            break;
+
 }
