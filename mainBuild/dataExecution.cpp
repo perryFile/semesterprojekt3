@@ -60,5 +60,5 @@ void DataExecution::getCommand(int robotID, int command){
             std::cout << "Robot " << robotID << " has activated the InvertedControls ability." << std::endl;
             inverted = !inverted;
             break;
-
+     }
 }

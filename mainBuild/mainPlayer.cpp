@@ -52,6 +52,8 @@ std::condition_variable ackCV;
 bool ackPending = false;
 const int ackMaxRetries = 3;
 
+bool ackReceived = false;
+
 
 void playerInput()
 {
@@ -191,31 +193,21 @@ void abilityTimer(){
 }
 
 void ackListener(){
-    bool ackReceived = false;
     int ackRetries = 0;
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000)); 
+    auto startTime = std::chrono::system_clock::now();
     while (!ackReceived){
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(2000)); 
+        std::lock_guard<std::mutex> lock(mtx);
         std::vector<int> toner = pL.listen(samplerate, toneDuration); 
         if (dP.validateAck(toner, computerID, ack.robotID, ack.packetNumber)) {
             std::cout << "ACK received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
             ackRecieved = true;
-        } else {
-            ackRetries += 1; 
-            std::cout << "ACK not received or invalid for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
-            std::lock_guard<std::mutex> lock(mtx);   
-            // fjern alle UDP-pakker
-            queueList.erase();
-            // læg TCP-pakken forrest
-            queueList.push_front(ack.packet);
-        }
-
-        if(ackRetries >= ackMaxRetries){
-            ackReceived = true; 
-            std::cout << "Max retries of ACK reached - Error" << std::endl; 
+        } 
+        auto timeNow = std::chrono::system_clock::now();
+        if(timeNow-startTime > std::chrono::seconds(3)){
+            ackReiceived = true;
         }
     }
-
 }
 
 void queue()
@@ -271,6 +263,15 @@ void playTones()
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             continue;
         }
+        if(dataCopy.size() == 6){
+            std::thread t5(ackListener);
+        }
+        
+        if(ackReceived){
+            ackReceived = false;
+            t5.join();
+        }
+
         dsp.sendData(dataCopy);
         dataCopy.clear();
     }
@@ -282,7 +283,6 @@ int main()
     std::thread t2(abilityTimer);
     std::thread t3(queue);
     std::thread t4(playTones);
-    std::thread t5(ackListener);
     
     bool run = true;
     while (run) {
@@ -298,7 +298,6 @@ int main()
     t2.join();
     t3.join();
     t4.join();
-    t5.join();
 
     return 0;
 }
