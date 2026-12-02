@@ -1,7 +1,7 @@
 //commando.h
 #ifndef COMMANDO_H
 #define COMMANDO_H
-
+#include <mutex>
 #include <map>
 #include <random>
 #include <iostream>
@@ -15,6 +15,7 @@ public:
 commando();
 int getCommand(int playerID);
 void choseCommand(int playerID); 
+bool hasCommand(int playerID);
 void removeCommand(int playerID);
 
 ~commando();
@@ -22,6 +23,7 @@ void removeCommand(int playerID);
 
 private:
     std::map<int, int> robotComands;
+    std::mutex mtx;
 
     // Random number generator variables
     std::mt19937 gen;

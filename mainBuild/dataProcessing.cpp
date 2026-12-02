@@ -213,3 +213,13 @@ std::optional<TcpPacket> DataProcessing::decodeTcpPacket(int robotID, bool& isDu
 int DataProcessing::getCommand(const TcpPacket& packet) {
     return packet.command;
 }
+
+
+bool DataProcessing::validateAck(const std::vector<std::int32_t>& ackData, std::int32_t ComputerID, std::int32_t RobotID, std::int32_t PacketNumber) const {
+    if (ackData.size() != 4) return false;
+    if (ackData[0] != ComputerID) return false;
+    if (ackData[1] != RobotID) return false;
+    if (ackData[2] * 16 + ackData[3] != PacketNumber) return false;
+
+    return true;
+}
