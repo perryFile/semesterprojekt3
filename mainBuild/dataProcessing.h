@@ -46,6 +46,7 @@ class DataProcessing {
         
         std::optional<TcpPacket> decodeTcpPacket(int robotID, bool& isDuplicate);
         std::vector<std::int32_t> ACKTcpPacket(std::int32_t computerID, std::int32_t robotID, std::int32_t packetNumber);
+        bool validateAck(const std::vector<std::int32_t>& ackData, std::int32_t ComputerID, std::int32_t RobotID, std::int32_t PacketNumber) const;
         int getCommand(const TcpPacket& packet);
 
         ~DataProcessing() = default;
