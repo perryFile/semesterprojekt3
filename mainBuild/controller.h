@@ -14,6 +14,8 @@ enum class Key {
     A,
     S,
     D,
+    K,
+    Q,
     Other
 };
 
