@@ -24,6 +24,7 @@ add_executable(mainPlayer
     DSP.cpp
     init.cpp
     controller.cpp
+    joystickSerial.cpp
 )
 
 # PortAudio stier
