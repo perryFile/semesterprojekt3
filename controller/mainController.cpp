@@ -11,7 +11,7 @@ int main() {
         while (true) {
             std::string line = js.readLine(1);
             if (!line.empty()) {
-                std::cout << "Received: " << line << std::endl;
+                std::cout << line << std::endl;
             }
         }
     } catch (const std::exception& e) {

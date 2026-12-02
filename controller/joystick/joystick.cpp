@@ -26,6 +26,7 @@ int joystick::readSW() {
 }
 
 byte joystick::readAnalogAxisLevel(int value) {
+
     return map(value, 0, 1023, 0, 255);
 }
 

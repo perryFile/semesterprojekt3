@@ -4,8 +4,9 @@
 #include <unistd.h>
 #include <sys/select.h>
 #include <stdexcept>
-#include <cstring>
+#include <sstream>
 #include <iostream>
+#include <string>
 
 joystickSerial::joystickSerial(const std::string& port, int baud) {
     fd = ::open(port.c_str(), O_RDWR | O_NOCTTY);
@@ -62,4 +63,27 @@ std::string joystickSerial::readLine(int timeoutSecs) {
         result += c;
     }
     return result;
+}
+
+std::vector<int> joystickSerial::getJoystickValues() {
+    std::vector<int> values = {};
+    std::istringstream iss(readLine());
+    int value;
+
+    //Vi sender vores værdier tilbage i en action vector
+    while (iss >> value) {
+        values.push_back(value);
+    }
+    return values;
+}
+
+std::vector<int> joystickSerial::getActions(){
+    std::vector<int> actions = {};
+    std::vector<int> values = getJoystickValues();
+    int x = values[0];
+    int y = values[1];
+    int button = values[2];
+
+    
+
 }
