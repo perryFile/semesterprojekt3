@@ -63,7 +63,7 @@ void playerInput()
                     };
                     std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
                     std::cout << "crc: " << (int)crc << std::endl;
-
+                    
                     data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd, crc/16, crc%16};
                     pakkenrPlayer2++;
                     c.removeCommand(1);
