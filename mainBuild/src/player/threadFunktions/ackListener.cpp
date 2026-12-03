@@ -12,11 +12,9 @@
 
 void ackListener(){
     int ackRetries = 0;
-    std::this_thread::sleep_for(std::chrono::milliseconds(2000)); 
+    std::this_thread::sleep_for(std::chrono::milliseconds(timeToAck)); 
     auto startTime = std::chrono::system_clock::now();
-    mtx.lock();
     while (!ackReceived){
-    mtx.unlock();
         std::vector<int> toner = pL.listen(samplerate, toneDuration); 
         std::lock_guard<std::mutex> lock(mtx);
         if (dP.validateAck(toner, computerID, ack.robotID, ack.packetNumber)) {

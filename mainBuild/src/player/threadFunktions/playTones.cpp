@@ -19,7 +19,7 @@ void playTones()
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             continue;
         }
-        if(dataCopy.size() == 6){
+        if(dataCopy.size() == 6){ // Start ackListener thread if the packet is a TCP packet
             t5 = std::thread(ackListener);
         }
         else if(ackReceived){
