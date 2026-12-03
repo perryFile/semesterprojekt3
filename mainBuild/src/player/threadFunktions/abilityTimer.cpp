@@ -2,6 +2,7 @@
 #include "player/playerSharedState.h"
 #include "common/config.h"
 #include "player/controller.h"
+#include "player/playerConfig.h"
 
 #include <iostream>
 #include <vector>
@@ -15,7 +16,7 @@ void abilityTimer(){
     int counter = 0;
     int Player = (random() % 2)+1; // Randomly choose which player starts
     while (true){
-        std::this_thread::sleep_for(std::chrono::milliseconds(30000)); // 30 seconds
+        std::this_thread::sleep_for(std::chrono::milliseconds(timeForAbility)); // 30 seconds
         std::lock_guard<std::mutex> lock(mtx);
         c.choseCommand(Player);
 

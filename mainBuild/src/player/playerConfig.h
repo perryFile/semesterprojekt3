@@ -6,3 +6,5 @@ inline constexpr const int player2Udp = 2;
 inline constexpr const int player2Tcp = 3;
 //Not used for now.
 const int ackMaxRetries = 3;
+
+inline constexpr const int timeForAbility = 5000; // 30 seconds

@@ -51,7 +51,7 @@ void playerInput()
                     std::cout << "Player 1 has no command to activate." << std::endl;
                     continue;
                 }
-                player = 2; pressedKey = 5;
+                player = 1; pressedKey = 5;
                 {
                     int cmd = c.getCommand(1);
                     std::vector<std::int32_t> dataBeforeCRC = {
@@ -61,7 +61,6 @@ void playerInput()
                     std::cout << "crc: " << (int)crc << std::endl;
 
                     data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd, crc/16, crc%16};
-                    std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
                     pakkenrPlayer2++;
                     c.removeCommand(1);
                 }
@@ -94,7 +93,7 @@ void playerInput()
                     std::cout << "Player 2 has no command to activate." << std::endl;
                     continue;
                 }
-                player = 1; pressedKey = 5;
+                player = 2; pressedKey = 5;
                 {
                     int cmd = c.getCommand(2);
                     std::vector<std::int32_t> dataBeforeCRC = {
@@ -104,7 +103,6 @@ void playerInput()
                     std::cout << "crc: " << (int)crc << std::endl;
 
                     data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd, crc/16, crc%16};
-                    std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
                     pakkenrPlayer1++;
                     c.removeCommand(2);
                 }
@@ -119,6 +117,7 @@ void playerInput()
         {
             std::lock_guard<std::mutex> lock(mtx);
             if (lastPressedKey[player - 1] != pressedKey) {
+                std::cout << "hej" << std::endl;
                 lastPressedKey[player - 1] = pressedKey;
                 (player == 1 ? dataPlayer1 : dataPlayer2) = std::move(data);
                 executed[player - 1] = false;

@@ -1,6 +1,8 @@
 #include "robot/ackTCP.h"
 #include "robot/robotSharedState.h"
+#include "common/config.h"
 #include <thread>
+
 
 void ackTCP() {
     while (!stop) {

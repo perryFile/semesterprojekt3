@@ -12,7 +12,7 @@ commando c;
 
 std::vector<int> toner = {};
 std::vector<bool> executed = {true, true};
-std::deque<std::vector<int>> queueList;
+std::deque<std::vector<int>> queueList = {};
 std::mutex mtx;
 
 std::vector<int> dataPlayer1 = {0, 0, 0, 0};
