@@ -1,4 +1,4 @@
-#include "controller.h"
+#include "player/controller.h"
 #include <cerrno>
 #include <poll.h>
 #include <stdexcept>

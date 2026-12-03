@@ -1,0 +1,8 @@
+#pragma once
+
+inline constexpr const int player1Udp = 0;
+inline constexpr const int player1Tcp = 1;
+inline constexpr const int player2Udp = 2;
+inline constexpr const int player2Tcp = 3;
+//Not used for now.
+const int ackMaxRetries = 3;

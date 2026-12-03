@@ -1,4 +1,4 @@
-#include "commando.h"
+#include "player/commando.h"
 
 
 commando::commando(): robotComands(), gen(std::random_device{}()), dist(0, 3) {}; // Initialize map

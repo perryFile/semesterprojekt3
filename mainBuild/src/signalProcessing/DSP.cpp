@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <vector>
 #include <stdexcept>
-#include "init.h"
+#include "common/init.h"
 
 # define M_PI           3.14159265358979323846
 
