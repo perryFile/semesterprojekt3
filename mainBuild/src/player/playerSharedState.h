@@ -7,11 +7,12 @@
 #include <thread>
 #include <condition_variable>
 
-#include "queue.h"
-#include "DSP.h"
-#include "dataProcessing.h"
-#include "physicalLayer.h"
-#include "commando.h"
+
+#include "protocol/queue.h"
+#include "signalProcessing/DSP.h"
+#include "protocol/dataProcessing.h"
+#include "protocol/physicalLayer.h"
+#include "player/commando.h"
 
 extern Queue pLTodP;
 extern Queue dPTopL;

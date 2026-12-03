@@ -11,5 +11,5 @@ inline constexpr const int computerID = 4;
 inline constexpr const int computerIDudp = 4;
 inline constexpr const int computerIDtcp = 5;
 
-inline constexpr int UdpID = 0; 
-inline constexpr int TcpID = 1; 
+inline int UdpID = 0; 
+inline int TcpID = 1; 

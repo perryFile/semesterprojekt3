@@ -1,13 +1,14 @@
-#include "playerInput.h"
+#include "player/threadFunktions/playerInput.h"
 #include "player/playerSharedState.h"
 #include "common/config.h"
 #include "player/controller.h"
+#include "player/playerConfig.h"
 
 #include <iostream>
 #include <vector>
 #include <utility>
 #include <mutex>
-    
+
 
 void playerInput()
 {

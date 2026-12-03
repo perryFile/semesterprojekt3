@@ -23,14 +23,20 @@
 
 int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
-    if(argc > 1) {
-        UdpID = std::stoi(argv[0]);
-        TcpID = std::stoi(argv[1]);
+
+    if (argc >= 3) {
+        UdpID = std::stoi(argv[1]);
+        TcpID = std::stoi(argv[2]);
+    }
+    else {
+        std::cerr << "Missing arguments" << std::endl;
+        rclcpp::shutdown();
+        return 1;
     }
 
     std::thread t1(listenForDTMF);
     std::thread t2(ackTCP);
-    std::thread t3(processAndExecute, std::ref(dE));
+    std::thread t3(processAndExecute);
 
     while (rclcpp::ok() && !stop) {std::this_thread::sleep_for(std::chrono::milliseconds(100));}
     stop = true;

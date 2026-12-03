@@ -11,41 +11,46 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
+
 #Opret executable
 add_executable(mainRobot
-    mainRobot.cpp
-    common/init.cpp
-    signalProcessing/DSP.cpp
-    protocol/dataExecution.cpp
-    protocol/dataProcessing.cpp
-    protocol/physicalLayer.cpp
-    protocol/queue.cpp
-    player/threadFunktions/playerInput.cpp
-    player/threadFunktions/ackListener.cpp
-    player/threadFunktions/abilityTimer.cpp
+    src/mainRobot.cpp
+    src/common/init.cpp
+    src/signalProcessing/DSP.cpp
+    src/protocol/dataExecution.cpp
+    src/protocol/dataProcessing.cpp
+    src/protocol/physicalLayer.cpp
+    src/protocol/queue.cpp
+    src/robot/robotSharedState.cpp
+    src/robot/ackTCP.cpp
+    src/robot/listenForDTMF.cpp
+    src/robot/processAndExecute.cpp
+
 )
 
 add_executable(mainPlayer
-    mainPlayer.cpp
-    signalProcessing/DSP.cpp
-    common/init.cpp
-    player/controller.cpp
-    player/joystickSerial.cpp
-    protocol/dataProcessing.cpp
-    protocol/dataExecution.cpp
-    protocol/physicalLayer.cpp
-    protocol/queue.cpp
-    player/commando.cpp
-    player/threadFunktions/playerInput.cpp
-    player/threadFunktions/ackListener.cpp
-    player/threadFunktions/abilityTimer.cpp
-    player/threadFunktions/playTones.cpp
+    src/mainPlayer.cpp
+    src/signalProcessing/DSP.cpp
+    src/common/init.cpp
+    src/player/controller.cpp
+    src/protocol/dataProcessing.cpp
+    src/protocol/dataExecution.cpp
+    src/protocol/physicalLayer.cpp
+    src/protocol/queue.cpp
+    src/player/playerSharedState.cpp
+    src/player/threadFunktions/queueThread.cpp
+    src/player/commando.cpp
+    src/player/threadFunktions/playerInput.cpp
+    src/player/threadFunktions/ackListener.cpp
+    src/player/threadFunktions/abilityTimer.cpp
+    src/player/threadFunktions/playTones.cpp
 
 )
 
 # Set include directories
-target_include_directories(mainPlayer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(mainRobot PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(mainPlayer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(mainRobot PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 
 # PortAudio stier
 target_include_directories(mainRobot PRIVATE

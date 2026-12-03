@@ -7,8 +7,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "DSP.h"
-#include "queue.h"
+#include "signalProcessing/DSP.h"
+#include "protocol/queue.h"
 
 class PhysicalLayer {
     public: 

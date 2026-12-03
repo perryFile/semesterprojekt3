@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 #include <atomic>
-#include "../portaudio/include/portaudio.h"
+#include "../../portaudio/include/portaudio.h"
 
 #ifndef  DSP_H
 #define DSP_H

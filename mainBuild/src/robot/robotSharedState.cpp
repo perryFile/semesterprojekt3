@@ -1,5 +1,6 @@
 
 #include "robot/robotSharedState.h"
+#include "common/config.h"
 
 std::atomic<bool> stop = false;
 

@@ -1,8 +1,9 @@
 #include "player/threadFunktions/queueThread.h"
 #include "player/playerSharedState.h"
 #include "common/config.h"
+#include "player/playerConfig.h"
 
-void queue()
+void queueThread()
 {
     int nextPlayerCheck = 0;
     while (true) {

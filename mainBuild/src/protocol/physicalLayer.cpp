@@ -1,6 +1,6 @@
 //physicalLayer.cpp
 #include "protocol/physicalLayer.h"
-#include "/signalProcessing/DSP.h"
+#include "signalProcessing/DSP.h"
 
 PhysicalLayer::PhysicalLayer(
     Queue& pLTodP,
