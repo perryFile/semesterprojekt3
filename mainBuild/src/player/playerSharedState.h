@@ -1,0 +1,47 @@
+#pragma once
+
+#include <vector>
+#include <deque>
+#include <mutex>
+#include <atomic>
+#include <thread>
+#include <condition_variable>
+
+#include "queue.h"
+#include "DSP.h"
+#include "dataProcessing.h"
+#include "physicalLayer.h"
+#include "commando.h"
+
+extern Queue pLTodP;
+extern Queue dPTopL;
+
+extern std::thread t5;
+
+extern DSP dsp;
+extern DataProcessing dP;
+extern PhysicalLayer pL;
+extern commando c;
+
+extern std::vector<int> toner;
+extern std::vector<bool> executed;
+extern std::deque<std::vector<int>> queueList;
+extern std::mutex mtx;
+
+extern std::vector<int> dataPlayer1;
+extern std::vector<int> dataPlayer2;
+
+// Definition af datatype
+struct pendingACK {
+    int robotID;
+    int packetNumber;
+    std::vector<int> packet;
+};
+
+extern pendingACK ack;
+extern std::mutex ackMutex;
+extern std::condition_variable ackCV;
+
+extern bool ackPending;
+extern std::atomic<bool> ackReceived;
+extern std::atomic<bool> stop;

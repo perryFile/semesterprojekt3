@@ -1,0 +1,45 @@
+#include "robot/processAndExecute.h"
+#include "robot/robotSharedState.h"
+#include "common/config.h"
+
+void processAndExecute() {
+    while (!stop) {
+        auto maybePacket = pLTodP.TryPop();
+        if (!maybePacket || maybePacket->empty()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            continue;
+        }
+
+        const std::vector<std::int32_t>& packet = *maybePacket;
+        const int robotID = packet[0];
+
+        if (robotID == computerID) continue;   // ignorer eget ekko
+
+        dP.setData(packet);
+
+        if (!dP.isValidPacket(robotID, packet)) {
+            std::cout << "INVALID\n";
+            continue;   // nu er typeControl(packet).value() sikker
+        }
+
+       if (dP.typeControl(packet).value()) {   // TCP
+            bool isDuplicate = false;
+            if (auto tcp = dP.decodeTcpPacket(robotID, isDuplicate)) {
+                // ACK altid, også ved dublet
+                dPTopL.push(dP.ACKTcpPacket(computerID, robotID, tcp->packetNumber));
+                // Udfør kun hvis pakken er ny
+                if (!isDuplicate) {
+                    const int command = dP.getCommand(*tcp);
+                    dE.handleCommand(robotID, command);
+                   
+                }
+                std::cout << "valid TCP, " << (isDuplicate ? "dublet, kun ACK" : "udført") << "\n";
+            }
+        } else {                                 // UDP
+            const float zVel = dP.getZVelocity(robotID);
+            const float xVel = dP.getXVelocity();
+            std::cout << "valid UDP, z " << zVel << ", x " << xVel << "\n";
+            dE.moveRobot(xVel, zVel);
+        }
+    }
+}

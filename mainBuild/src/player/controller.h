@@ -10,6 +10,12 @@ enum class Key {
     Down,
     Left,
     Right,
+    W,
+    A,
+    S,
+    D,
+    K,
+    Q,
     Other
 };
 

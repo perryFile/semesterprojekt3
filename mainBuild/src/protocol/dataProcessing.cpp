@@ -1,6 +1,8 @@
 // dataProcessing.cpp
-#include "dataProcessing.h"
+#include "protocol/dataProcessing.h"
 #include <iostream>
+
+
 
 DataProcessing::DataProcessing() {}
 
@@ -102,6 +104,7 @@ std::optional<bool> DataProcessing::typeControl(const std::vector<std::int32_t>&
 
 // Passer robotID med om pakken der er sendt er en TCP eller UDP
 bool DataProcessing::isValidPacket(int robotID, const std::vector<std::int32_t>& inputData) const {
+    
     // False = UDP, true = TCP, tom = ugyldig længde
     const auto type = typeControl(inputData);
     if (!type) return false;
@@ -155,7 +158,7 @@ std::uint8_t DataProcessing::crc8(const std::vector<std::int32_t>& data, std::si
             }
         }
     }
-
+    std::cout << "CRC: " << static_cast<int>(crc) << std::endl;
     return crc;
 }
 // Sidste to toner = CRC (første er most significant).
@@ -172,40 +175,6 @@ bool DataProcessing::crcCheck(const std::vector<std::int32_t>& inputData) const 
     return crc8(inputData, payloadLen) == received;
 }
 
-bool DataProcessing::queueTcpPacket(int robotID) {
-    // Vi tjekker for fejl i pakken og om det er en tcp pakke (typeControl returnerer true hvis det er en TCP)
-    if (!checkId(robotID, data))       return false;
-    if (!isValidPacket(robotID, data)) return false;
-    if (!typeControl(data).value())    return false;
-    const TcpPacket packet{
-        data[0],        // ID
-        data[1] * 16 + data[2],   // Pakkenummer
-        data[3]                 // Kommando
-    };
-    // Tjekker om den forrige pakke har samme nummer som den aktuelle pakke
-    const auto it = lastPacketNumber.find(packet.robotID);
-    if (it != lastPacketNumber.end() && it->second == packet.packetNumber) {
-        return false;
-    }
-    // Tilføjer pakken til vores stack
-    lastPacketNumber[packet.robotID] = packet.packetNumber;
-    tcpQueue.push(packet);
-    return true;
-}
-
-// Henter en pakke fra vores stak og fjerner den fra stakken efterfølgende
-std::optional<TcpPacket> DataProcessing::popTcpPacket() {
-    // Tjekker om den er tom så .front() ikke fejler. 
-    if (tcpQueue.empty()) return std::nullopt;
-
-    const TcpPacket packet = tcpQueue.front();
-    tcpQueue.pop();
-    return packet;
-}
-
-std::size_t DataProcessing::tcpQueueSize() const {
-    return tcpQueue.size();
-}
 
 
 std::vector<std::int32_t> DataProcessing::ACKTcpPacket(std::int32_t computerID, std::int32_t robotID, std::int32_t packetNumber) {
@@ -218,4 +187,39 @@ std::vector<std::int32_t> DataProcessing::ACKTcpPacket(std::int32_t computerID, 
     ack_packet = {output_data[0], output_data[1], output_data[2], output_data[3], crc/16, crc%16}; // Append the CRC to the ACK packet
     return ack_packet;
     // Funktionen bruges til at lave ACK når vi modtager en TCP pakke. 
+}
+
+std::optional<TcpPacket> DataProcessing::decodeTcpPacket(int robotID, bool& isDuplicate) {
+    isDuplicate = false;
+
+    if (!checkId(robotID, data))           return std::nullopt;
+    if (data.size() != TCP_PacketSize)     return std::nullopt;
+
+    const TcpPacket packet{
+        data[0],                  // ID
+        data[1] * 16 + data[2],   // Pakkenummer
+        data[3]                   // Kommando
+    };
+
+    const auto it = lastPacketNumber.find(packet.robotID);
+    isDuplicate = (it != lastPacketNumber.end() && it->second == packet.packetNumber);
+    if (!isDuplicate) {
+        lastPacketNumber[packet.robotID] = packet.packetNumber;
+    }
+
+    return packet;
+}
+
+int DataProcessing::getCommand(const TcpPacket& packet) {
+    return packet.command;
+}
+
+
+bool DataProcessing::validateAck(const std::vector<std::int32_t>& ackData, std::int32_t ComputerID, std::int32_t RobotID, std::int32_t PacketNumber) const {
+    if (ackData.size() != 4) return false;
+    if (ackData[0] != ComputerID) return false;
+    if (ackData[1] != RobotID) return false;
+    if (ackData[2] * 16 + ackData[3] != PacketNumber) return false;
+
+    return true;
 }
