@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    dE.init();
+    dE.init(); // starter ros på execution.
 
     std::thread t1(listenForDTMF);
     std::thread t2(ackTCP);
