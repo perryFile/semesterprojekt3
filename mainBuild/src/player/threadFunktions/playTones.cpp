@@ -16,29 +16,34 @@ void playTones()
                 queueList.pop_front();
             }
         }
+        if(ackReceivedPlayer1 && ackReceivedPlayer1ThreadRunning){
+            std::cout << "pølse" << std::endl;
+            t5.join();
+            ackReceivedPlayer1 = false;
+            ackReceivedPlayer1ThreadRunning = false;
+        }
+
+        if(ackReceivedPlayer2 && ackReceivedPlayer2ThreadRunning){
+            t6.join();
+            ackReceivedPlayer2 = false;
+            ackReceivedPlayer2ThreadRunning = false;
+        }
+
         if (dataCopy.empty()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             continue;
         }
-        if(dataCopy[0] == player1Tcp){ // Start ackListener thread if the packet is a TCP packet
+        if(dataCopy[0] == player1Tcp &&
+   !ackReceivedPlayer1ThreadRunning){ // Start ackListener thread if the packet is a TCP packet
             ackReceivedPlayer1ThreadRunning = true;
-            t5 = std::thread(ackListener, std::ref(ackReceivedPlayer1));
+            t5 = std::thread(ackListener, std::ref(ackReceivedPlayer1), dataCopy[0], dataCopy[1]*16 + dataCopy[2]);
         }
-        else if(ackReceivedPlayer1){
-            ackReceivedPlayer1 = false;
-            t5.join();
-            ackReceivedPlayer1ThreadRunning = false;
-        }
-        if(dataCopy[0] == player2Tcp){ // Start ackListener thread if the packet is a TCP packet
+        if(dataCopy[0] == player2Tcp &&
+   !ackReceivedPlayer2ThreadRunning){ // Start ackListener thread if the packet is a TCP packet
             ackReceivedPlayer2ThreadRunning = true;
-            t6 = std::thread(ackListener, std::ref(ackReceivedPlayer2));
+            t6 = std::thread(ackListener, std::ref(ackReceivedPlayer2), dataCopy[0], dataCopy[1]*16 + dataCopy[2]);
         }
-        else if(ackReceivedPlayer2){
-            ackReceivedPlayer2 = false;
-            t6.join();
-            ackReceivedPlayer2ThreadRunning = false;
-        }
-
+        
         dsp.sendData(dataCopy);
         dataCopy.clear();
     }

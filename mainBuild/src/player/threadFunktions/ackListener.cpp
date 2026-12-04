@@ -11,14 +11,17 @@
 #include <chrono>
 #include <atomic>
 
-void ackListener(std::atomic<bool> & ackReceived){
+void ackListener(std::atomic<bool> & ackReceived,
+    int robotID,
+    int packetNumber){
+        
     int ackRetries = 0;
     std::this_thread::sleep_for(std::chrono::milliseconds(timeToAck)); 
     auto startTime = std::chrono::system_clock::now();
     while (!ackReceived){
         std::vector<int> toner = pL.listen(samplerate, toneDuration); 
         std::lock_guard<std::mutex> lock(mtx);
-        if (dP.validateAck(toner, computerID, ack.robotID, ack.packetNumber)) {
+        if (dP.validateAck(toner, computerID, robotID, packetNumber)) {
             std::cout << "ACK received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
             ackReceived = true;
         } 
