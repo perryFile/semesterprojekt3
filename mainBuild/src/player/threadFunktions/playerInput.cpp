@@ -125,7 +125,6 @@ void playerInput()
         {
             std::lock_guard<std::mutex> lock(mtx);
             if (lastPressedKey[player - 1] != pressedKey) {
-                std::cout << "hej" << std::endl;
                 lastPressedKey[player - 1] = pressedKey;
                 (player == 1 ? dataPlayer1 : dataPlayer2) = std::move(data);
                 executed[player - 1] = false;

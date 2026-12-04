@@ -19,9 +19,9 @@ std::vector<std::int32_t> PhysicalLayer::receiveData() {
     return data;
 }
 
-std::vector<int> PhysicalLayer::listen(int samplerate, double toneDuration) {
+std::vector<int> PhysicalLayer::listen(int samplerate, double toneDuration, std::chrono::steady_clock::time_point deadline) {
     // Funktion der skal lytte og hente data ind
-    return dsp.listen(samplerate, toneDuration);
+    return dsp.listen(samplerate, toneDuration, deadline);
 }
 
 void PhysicalLayer::sendData(std::vector<std::int32_t> inputData) {

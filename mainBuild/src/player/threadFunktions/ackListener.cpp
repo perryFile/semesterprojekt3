@@ -11,24 +11,32 @@
 #include <chrono>
 #include <atomic>
 
-void ackListener(std::atomic<bool> & ackReceived,
-    int robotID,
-    int packetNumber){
-        
-    int ackRetries = 0;
-    std::this_thread::sleep_for(std::chrono::milliseconds(timeToAck)); 
-    auto startTime = std::chrono::system_clock::now();
+void ackListener(std::atomic<bool>& ackReceived,
+                 int robotID,
+                 int packetNumber){
+    auto deadline = std::chrono::steady_clock::now()
+                + std::chrono::seconds(3);
+
+    std::cout << "ACK thread started for robot "
+              << robotID << std::endl;
+
+    std::this_thread::sleep_for(
+        std::chrono::milliseconds(timeToAck));
+
+    auto startTime = std::chrono::steady_clock::now();
+
     while (!ackReceived){
-        std::vector<int> toner = pL.listen(samplerate, toneDuration); 
+        std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
         std::lock_guard<std::mutex> lock(mtx);
-        if (dP.validateAck(toner, computerID, robotID, packetNumber)) {
-            std::cout << "ACK received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
+        if (dP.validateAck(toner, computerID, robotID, packetNumber)){
             ackReceived = true;
-        } 
-        auto timeNow = std::chrono::system_clock::now();
-        if(timeNow-startTime > std::chrono::seconds(3)){
+        }
+        else if (std::chrono::steady_clock::now() - startTime
+                 > std::chrono::seconds(3)){
             ackReceived = true;
-            std::cout << "ACK not received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
         }
     }
+
+    std::cout << "ACK thread finished. ackReceived = "
+              << ackReceived.load() << std::endl;
 }

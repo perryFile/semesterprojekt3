@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <chrono>
 #include "signalProcessing/DSP.h"
 #include "protocol/queue.h"
 
@@ -16,7 +17,7 @@ class PhysicalLayer {
         std::vector<std::int32_t> receiveData();
         void sendData(std::vector<std::int32_t> inputData);
         void queueData(std::vector<std::int32_t> inputData);
-        std::vector<int> listen(int samplerate, double toneDuration = 0.07);
+        std::vector<int> listen(int samplerate, double toneDuration = 0.07, std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max());
         void requestStop(); // Request to stop the DSP listening thread
         ~PhysicalLayer() = default;
 

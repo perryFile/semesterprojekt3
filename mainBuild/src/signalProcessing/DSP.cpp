@@ -253,7 +253,7 @@ std::vector<double> DSP::getDtmfFrequencies() const {
     return frequencies;
 }
 
-std::vector<int> DSP::listen(int samplerate, double toneDuration) {
+std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::steady_clock::time_point deadline) {
     std::vector<int> toner;
 
     const int WINDOW_SIZE = 220;
@@ -298,7 +298,7 @@ std::vector<int> DSP::listen(int samplerate, double toneDuration) {
     std::string protocol = "UDP"; // Default protocol
 
     std::cout << "Venter på ID..." << std::endl;
-    while (!stopRequested) {
+    while (!stopRequested && std::chrono::steady_clock::now() < deadline) {
 
         // Indsaml nye samples
         Gathering();
