@@ -18,6 +18,7 @@ extern Queue pLTodP;
 extern Queue dPTopL;
 
 extern std::thread t5;
+extern std::thread t6;
 
 extern DSP dsp;
 extern DataProcessing dP;
@@ -44,5 +45,9 @@ extern std::mutex ackMutex;
 extern std::condition_variable ackCV;
 
 extern bool ackPending;
-extern std::atomic<bool> ackReceived;
+extern std::atomic<bool> ackReceivedPlayer1;
+extern std::atomic<bool> ackReceivedPlayer2;
 extern std::atomic<bool> stop;
+
+extern std::atomic<bool> ackReceivedPlayer1ThreadRunning;
+extern std::atomic<bool> ackReceivedPlayer2ThreadRunning;

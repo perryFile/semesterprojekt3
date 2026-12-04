@@ -2,6 +2,7 @@
 #include "player/playerSharedState.h"
 #include "player/threadFunktions/ackListener.h"
 #include "common/config.h"
+#include "player/playerConfig.h"
 
 
 void playTones()
@@ -19,12 +20,23 @@ void playTones()
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
             continue;
         }
-        if(dataCopy.size() == 6){ // Start ackListener thread if the packet is a TCP packet
-            t5 = std::thread(ackListener);
+        if(dataCopy[0] == player1Tcp){ // Start ackListener thread if the packet is a TCP packet
+            ackReceivedPlayer1ThreadRunning = true;
+            t5 = std::thread(ackListener, std::ref(ackReceivedPlayer1));
         }
-        else if(ackReceived){
-            ackReceived = false;
+        else if(ackReceivedPlayer1){
+            ackReceivedPlayer1 = false;
             t5.join();
+            ackReceivedPlayer1ThreadRunning = false;
+        }
+        if(dataCopy[0] == player2Tcp){ // Start ackListener thread if the packet is a TCP packet
+            ackReceivedPlayer2ThreadRunning = true;
+            t6 = std::thread(ackListener, std::ref(ackReceivedPlayer2));
+        }
+        else if(ackReceivedPlayer2){
+            ackReceivedPlayer2 = false;
+            t6.join();
+            ackReceivedPlayer2ThreadRunning = false;
         }
 
         dsp.sendData(dataCopy);

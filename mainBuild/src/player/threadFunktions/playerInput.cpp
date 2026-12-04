@@ -51,6 +51,10 @@ void playerInput()
                     std::cout << "Player 1 has no command to activate." << std::endl;
                     continue;
                 }
+                else if(ackReceivedPlayer1ThreadRunning) {
+                    std::cout << "Player 1 is waiting for an ACK. Cannot send command now." << std::endl;
+                    continue;
+                }
                 player = 1; pressedKey = 5;
                 {
                     int cmd = c.getCommand(1);
@@ -91,6 +95,10 @@ void playerInput()
             case Key::Q:   
                 if(!c.hasCommand(2)) {
                     std::cout << "Player 2 has no command to activate." << std::endl;
+                    continue;
+                }
+                else if(ackReceivedPlayer2ThreadRunning) {
+                    std::cout << "Player 2 is waiting for an ACK. Cannot send command now." << std::endl;
                     continue;
                 }
                 player = 2; pressedKey = 5;

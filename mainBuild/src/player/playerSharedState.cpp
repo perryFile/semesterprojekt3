@@ -22,5 +22,10 @@ pendingACK ack = {0, 0, {}};
 std::mutex ackMutex;
 std::condition_variable ackCV;
 bool ackPending = false;
-std::atomic<bool> ackReceived = false;
+std::atomic<bool> ackReceivedPlayer1 = false;
+std::atomic<bool> ackReceivedPlayer2 = false;
+
+std::atomic<bool> ackReceivedPlayer1ThreadRunning = false;
+std::atomic<bool> ackReceivedPlayer2ThreadRunning = false;
+
 std::atomic<bool> stop = false;

@@ -9,8 +9,9 @@
 #include <mutex>
 #include <thread>
 #include <chrono>
+#include <atomic>
 
-void ackListener(){
+void ackListener(std::atomic<bool> & ackReceived){
     int ackRetries = 0;
     std::this_thread::sleep_for(std::chrono::milliseconds(timeToAck)); 
     auto startTime = std::chrono::system_clock::now();
@@ -24,6 +25,7 @@ void ackListener(){
         auto timeNow = std::chrono::system_clock::now();
         if(timeNow-startTime > std::chrono::seconds(3)){
             ackReceived = true;
+            std::cout << "ACK not received for robot " << ack.robotID << " packet number " << ack.packetNumber << std::endl;
         }
     }
 }

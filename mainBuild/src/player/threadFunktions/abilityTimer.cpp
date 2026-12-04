@@ -18,6 +18,7 @@ void abilityTimer(){
     while (true){
         std::this_thread::sleep_for(std::chrono::milliseconds(timeForAbility)); // 30 seconds
         std::lock_guard<std::mutex> lock(mtx);
+        
         c.choseCommand(Player);
 
         displayCommand(Player, c.getCommand(Player));
