@@ -12,6 +12,7 @@ class DataExecution {
 
 public:
     DataExecution();
+    void init();
     void handleCommand(int robotID, int command);
     void stopRobot();
     void moveRobot(float xVelocity, float zVelocity);

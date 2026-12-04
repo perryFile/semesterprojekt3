@@ -36,6 +36,8 @@ int main(int argc, char** argv) {
         rclcpp::shutdown();
         return 1;
     }
+    
+    dE.init();
 
     std::thread t1(listenForDTMF);
     std::thread t2(ackTCP);
