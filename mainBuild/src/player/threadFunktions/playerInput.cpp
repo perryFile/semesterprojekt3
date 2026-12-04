@@ -32,12 +32,12 @@ void playerInput()
                 player = 1; pressedKey = 2;
                 {
                     std::vector<std::int32_t> dataBeforeCRC = {
-                        player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, 4
+                        player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, 3
                     };
                     std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
                     std::cout << "crc: " << (int)crc << std::endl;
 
-                    data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, 4, crc/16, crc%16};
+                    data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, 3, crc/16, crc%16};
                     std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
                     pakkenrPlayer1++;
                 }
@@ -79,12 +79,12 @@ void playerInput()
                 player = 2 ; pressedKey = 2;
                 {
                     std::vector<std::int32_t> dataBeforeCRC = {
-                        player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, 4
+                        player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, 3
                     };
                     std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
                     std::cout << "crc: " << (int)crc << std::endl;
 
-                    data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, 4, crc/16, crc%16};
+                    data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, 3, crc/16, crc%16};
                     pakkenrPlayer2++;
                 }
                 break;
