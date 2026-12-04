@@ -22,11 +22,7 @@
 
 
 int main(int argc, char** argv) {
-     std::cerr << "Before ROS2 init" << std::endl;
-
     rclcpp::init(argc, argv);
-
-    std::cerr << "After ROS2 init" << std::endl;
     if (argc >= 3) {
         UdpID = std::stoi(argv[1]);
         TcpID = std::stoi(argv[2]);
@@ -37,7 +33,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    dE.init();
+    dE.init(); // starter ros på execution.
 
     std::thread t1(listenForDTMF);
     std::thread t2(ackTCP);
