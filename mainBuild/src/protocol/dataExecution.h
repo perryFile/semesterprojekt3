@@ -23,9 +23,10 @@ private:
     rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr pub_;
 
     std::chrono::steady_clock::time_point disabledUntil{};
-    float speedScale = 1.0f;
+    std::chrono::steady_clock::time_point boostUntil{};
+    std::chrono::steady_clock::time_point invertedUntil{};
     float baseXVelocity = 0.15f;
-    bool inverted = false;
+    void sendVelocities(float xVelocity, float zVelocity);
 
 };
 

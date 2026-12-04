@@ -34,10 +34,9 @@ void abilityTimer(){
 
 std::string getCommandName(int command){
     switch (command) {
-        case 0: return "???";
-        case 1: return "BOMB";
-        case 2: return "SPEED BOOST";
-        case 3: return "INVERTED CONTROLS";
+        case 0: return "BOMB";
+        case 1: return "SPEED BOOST";
+        case 2: return "INVERTED CONTROLS";
         default: return "Unknown Command";
     }
 }

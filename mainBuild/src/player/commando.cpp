@@ -1,7 +1,7 @@
 #include "player/commando.h"
 
 
-commando::commando(): robotComands(), gen(std::random_device{}()), dist(0, 3) {}; // Initialize map
+commando::commando(): robotComands(), gen(std::random_device{}()), dist(0, 2) {}; // Initialize map
 
 int commando::getCommand(int playerID){ 
     return robotComands.at(playerID);
