@@ -27,6 +27,7 @@ int main(int argc, char** argv) {
         UdpID = std::stoi(argv[1]);
         TcpID = std::stoi(argv[2]);
     }
+    std::cout << "UdpID: " << UdpID << ", TcpID: " << TcpID << std::endl;
     else {
         std::cerr << "Missing arguments" << std::endl;
         rclcpp::shutdown();
