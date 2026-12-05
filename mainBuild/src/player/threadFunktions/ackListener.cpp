@@ -26,7 +26,9 @@ void ackListener(std::atomic<bool>& ackReceived,
     auto startTime = std::chrono::steady_clock::now();
 
     while (!ackReceived){
+        mtx.lock();
         std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
+        mtx.unlock();
         std::lock_guard<std::mutex> lock(mtx);
         if (dP.validateAck(toner, computerID, robotID, packetNumber)){
             ackReceived = true;

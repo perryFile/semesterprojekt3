@@ -13,7 +13,7 @@ Queue dPTopL;
 Queue dPToDE;
 
 // Physical layer
-PhysicalLayer pL(pLTodP, dPTopL, blocksize, samplerate, channels, {UdpID, TcpID});
+PhysicalLayer pL(pLTodP, dPTopL);
 
 // Data execution
 DataExecution dE;

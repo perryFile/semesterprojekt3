@@ -8,12 +8,14 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <optional>
 #include "signalProcessing/DSP.h"
 #include "protocol/queue.h"
 
 class PhysicalLayer {
     public: 
-        PhysicalLayer(Queue& pLTodP, Queue& dPTopL,int blockSize = 379, int samplerate = 8000, int channels = 1, std::vector<int> ID = {0, 1});
+        PhysicalLayer(Queue& pLTodP, Queue& dPTopL);
+        void init(int blockSize = 379, int samplerate = 8000, int channels = 1, std::vector<int> ID = {0, 0});
         std::vector<std::int32_t> receiveData();
         void sendData(std::vector<std::int32_t> inputData);
         void queueData(std::vector<std::int32_t> inputData);
@@ -23,7 +25,7 @@ class PhysicalLayer {
 
     private: 
         std::vector<std::int32_t> data;
-        DSP dsp; // Instance of DSP class for audio processing
+        std::optional<DSP> dsp; // Instance of DSP class for audio processing
         Queue& pLTodP; // Reference to the queue for data from PhysicalLayer to DataProcessing
         Queue& dPTopL; // Reference to the queue for data from DataProcessing to PhysicalLayer
 };

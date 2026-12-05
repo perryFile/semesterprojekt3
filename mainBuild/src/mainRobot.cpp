@@ -34,6 +34,7 @@ int main(int argc, char** argv) {
     }
     std::cout << "UdpID: " << UdpID << ", TcpID: " << TcpID << std::endl;
     
+    pL.init(blocksize, samplerate, channels, {UdpID, TcpID}); // UDP og TCP ID'er for robotten 
     dE.init(); // starter ros på execution.
 
     std::thread t1(listenForDTMF);
