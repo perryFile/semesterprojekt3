@@ -11,34 +11,59 @@
 #include <chrono>
 #include <atomic>
 
-void ackListener(std::atomic<bool>& ackReceived,
+void ackListener(std::vector<int> data, std::atomic<bool>& ackReceived,
                  int robotID,
                  int packetNumber){
-    auto deadline = std::chrono::steady_clock::now()
-                + std::chrono::seconds(3);
+    
+
+    enum class State {
+        LISTEN,
+        ACKED,
+        RESEND,
+        TIMEOUT
+    };
+    int timeTriedResend = 0;
+
+    State state = State::LISTEN;
 
     std::cout << "ACK thread started for robot "
               << robotID << std::endl;
 
-    std::this_thread::sleep_for(
-        std::chrono::milliseconds(timeToAck));
-
-    auto startTime = std::chrono::steady_clock::now();
-
     while (!ackReceived){
-        mtx.lock();
-        std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
-        mtx.unlock();
-        std::lock_guard<std::mutex> lock(mtx);
-        if (dP.validateAck(toner, computerID, robotID, packetNumber)){
-            ackReceived = true;
+        if(state == State::LISTEN){
+            std::this_thread::sleep_for(
+            std::chrono::milliseconds(timeToAck));
+            auto deadline = std::chrono::steady_clock::now()
+                + std::chrono::seconds(3);
+            mtx.lock();
+            std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
+            mtx.unlock();
+            std::lock_guard<std::mutex> lock(mtx);
+            if (dP.validateAck(toner, computerID, robotID, packetNumber)){
+                state = State::ACKED;
+            }
+            else{
+                state = State::RESEND;
+            }
         }
-        else if (std::chrono::steady_clock::now() - startTime
-                 > std::chrono::seconds(3)){
-            ackReceived = true;
+        else if(state == State::RESEND){
+            timeTriedResend += 1;
+            mtx.lock();
+            pL.sendData(data);
+            mtx.unlock();
+            state = State::LISTEN;
         }
-    }
+        if(timeTriedResend >= 3){
+            state = State::TIMEOUT;
+        }
+        if(state == State::TIMEOUT){
+            state = State::ACKED;
+            std::cout << "TIMEOUT. DIDNT RECIEVE DATA!" << std::endl;
+        }
+        if(state == State::ACKED){
+            ackReceived = true;
+            std::cout << "ack is set to true" << std::endl;
+        }
 
-    std::cout << "ACK thread finished. ackReceived = "
-              << ackReceived.load() << std::endl;
+    }
 }

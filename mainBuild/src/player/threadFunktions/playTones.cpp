@@ -35,11 +35,11 @@ void playTones()
         if(dataCopy[0] == player1Tcp && !ackReceivedPlayer1ThreadRunning){ // Start ackListener thread if the packet is a TCP packet
             ackReceivedPlayer1ThreadRunning = true;
             
-            t5 = std::thread(ackListener, std::ref(ackReceivedPlayer1), dataCopy[0], dataCopy[1]*16 + dataCopy[2]);
+            t5 = std::thread(ackListener, dataCopy, std::ref(ackReceivedPlayer1), dataCopy[0], dataCopy[1]*16 + dataCopy[2]);
         }
         if(dataCopy[0] == player2Tcp && !ackReceivedPlayer2ThreadRunning){ // Start ackListener thread if the packet is a TCP packet
             ackReceivedPlayer2ThreadRunning = true;
-            t6 = std::thread(ackListener, std::ref(ackReceivedPlayer2), dataCopy[0], dataCopy[1]*16 + dataCopy[2]); 
+            t6 = std::thread(ackListener, dataCopy, std::ref(ackReceivedPlayer2), dataCopy[0], dataCopy[1]*16 + dataCopy[2]); 
         }
         
         dsp.sendData(dataCopy);

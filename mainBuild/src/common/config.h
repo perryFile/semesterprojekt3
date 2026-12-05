@@ -14,4 +14,4 @@ inline constexpr const int computerIDtcp = 5;
 inline int UdpID = 0; 
 inline int TcpID = 1; 
 
-inline constexpr const int timeToAck = 2000;
+inline constexpr const int timeToAck = 200;
