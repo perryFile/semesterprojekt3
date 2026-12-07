@@ -27,9 +27,7 @@ void abilityTimer(){
         if (counter % 2 == 0) {
             Player = 3 - Player; // Switch player every 2 rounds
         }
-
     }
-
 }
 
 std::string getCommandName(int command){

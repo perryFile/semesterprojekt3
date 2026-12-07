@@ -91,7 +91,6 @@ void playerInput()
 
             case Key::A:     player = 2; pressedKey = 3; data = {player2Udp, 15, 15, 15}; break;
             case Key::D:     player = 2; pressedKey = 4; data = {player2Udp, 0, 0, 0}; break;
-
             case Key::Q:   
                 if(!c.hasCommand(2)) {
                     std::cout << "Player 2 has no command to activate." << std::endl;
@@ -113,8 +112,7 @@ void playerInput()
                     data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd, crc/16, crc%16};
                     pakkenrPlayer1++;
                     c.removeCommand(2);
-                }
-                
+                }     
                 break;
 
             case Key::Other:
@@ -131,7 +129,6 @@ void playerInput()
                 executed[player - 1] = false;
             }
         }
-
         std::cout << (player == 1 ? "Player 1 key pressed\n" : "Player 2 key pressed\n");
     }
 }
