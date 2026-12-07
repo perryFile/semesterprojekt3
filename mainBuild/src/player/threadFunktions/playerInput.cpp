@@ -58,14 +58,26 @@ void playerInput()
                 player = 1; pressedKey = 5;
                 {
                     int cmd = c.getCommand(1);
-                    std::vector<std::int32_t> dataBeforeCRC = {
-                        player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd
-                    };
-                    std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
-                    std::cout << "crc: " << (int)crc << std::endl;
+                    if (cmd == 1){
+                        std::vector<std::int32_t> dataBeforeCRC = {
+                        player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd
+                        };
+                        std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                        std::cout << "crc: " << (int)crc << std::endl;
 
-                    data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd, crc/16, crc%16};
-                    pakkenrPlayer2++;
+                        data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd, crc/16, crc%16};
+                        pakkenrPlayer1++;
+                    }
+                    else{
+                        std::vector<std::int32_t> dataBeforeCRC = {
+                        player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd
+                        };
+                        std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                        std::cout << "crc: " << (int)crc << std::endl;
+
+                        data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd, crc/16, crc%16};
+                        pakkenrPlayer2++;
+                    }
                     c.removeCommand(1);
                 }
                 
@@ -104,14 +116,26 @@ void playerInput()
                 player = 2; pressedKey = 5;
                 {
                     int cmd = c.getCommand(2);
-                    std::vector<std::int32_t> dataBeforeCRC = {
+                    if (cmd == 1){
+                        std::vector<std::int32_t> dataBeforeCRC = {
+                        player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd
+                        };
+                        std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                        std::cout << "crc: " << (int)crc << std::endl;
+
+                        data = {player2Tcp, pakkenrPlayer2/16, pakkenrPlayer2%16, cmd, crc/16, crc%16};
+                        pakkenrPlayer2++;
+                    }
+                    else{
+                        std::vector<std::int32_t> dataBeforeCRC = {
                         player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd
                     };
-                    std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
-                    std::cout << "crc: " << (int)crc << std::endl;
+                        std::uint8_t crc = dP.crc8(dataBeforeCRC, dataBeforeCRC.size());
+                        std::cout << "crc: " << (int)crc << std::endl;
 
-                    data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd, crc/16, crc%16};
-                    pakkenrPlayer1++;
+                        data = {player1Tcp, pakkenrPlayer1/16, pakkenrPlayer1%16, cmd, crc/16, crc%16};
+                        pakkenrPlayer1++;
+                    }
                     c.removeCommand(2);
                 }
                 
