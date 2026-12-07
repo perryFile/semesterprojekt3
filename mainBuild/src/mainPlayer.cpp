@@ -27,6 +27,8 @@
 
 int main()
 {
+    pL.init(blocksize, samplerate, channels, {computerIDudp, computerIDtcp});
+
     std::thread t1(playerInput);
     std::thread t2(abilityTimer);
     std::thread t3(queueThread);

@@ -1,9 +1,15 @@
 #include "protocol/dataExecution.h"
 
-DataExecution::DataExecution()
-    : node_(rclcpp::Node::make_shared("data_execution")),
-      pub_(node_->create_publisher<geometry_msgs::msg::TwistStamped>("/cmd_vel", 10)) {}
 
+
+DataExecution::DataExecution() {}
+
+void DataExecution::init(){
+    node_ = rclcpp::Node::make_shared("data_execution");
+
+    pub_ = node_->create_publisher<geometry_msgs::msg::TwistStamped>(
+        "/cmd_vel", 10);
+}
 void DataExecution::sendVelocities(float xVelocity, float zVelocity) {
     msg.header.stamp = node_->now();
     msg.header.frame_id = "base_link";

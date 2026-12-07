@@ -11,7 +11,6 @@ void queueThread()
             std::lock_guard<std::mutex> lock(mtx);
             const std::vector<int>& data = nextPlayerCheck == 0 ? dataPlayer1 : dataPlayer2;
             if (!executed[nextPlayerCheck]) {
-                std::cout << "data: " << data[0] << ", " << data[1] << ", " << data[2] << ", " << data[3] << ", " << data[4] << ", " << data[5] << std::endl;
                 bool dataExists = false;
                 
                 if(data[0]==player1Tcp || data[0]==player2Tcp){

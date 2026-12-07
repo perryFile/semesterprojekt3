@@ -23,7 +23,6 @@
 
 int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
-
     if (argc >= 3) {
         UdpID = std::stoi(argv[1]);
         TcpID = std::stoi(argv[2]);
@@ -33,6 +32,10 @@ int main(int argc, char** argv) {
         rclcpp::shutdown();
         return 1;
     }
+    std::cout << "UdpID: " << UdpID << ", TcpID: " << TcpID << std::endl;
+    
+    pL.init(blocksize, samplerate, channels, {UdpID, TcpID}); // UDP og TCP ID'er for robotten 
+    dE.init(); // starter ros på execution.
 
     std::thread t1(listenForDTMF);
     std::thread t2(ackTCP);
