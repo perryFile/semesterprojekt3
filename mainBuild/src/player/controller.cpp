@@ -88,11 +88,6 @@ Key Controller::readKey() const {
             return Key::Q; 
     }
 
-    // Arrow key controls
-    if (first != '\x1b') {
-        return Key::Other;
-    }
-
     char second;
     char third;
 
