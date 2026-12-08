@@ -6,6 +6,7 @@
 #include <atomic>
 #include <chrono>
 #include "../../portaudio/include/portaudio.h"
+#include "common/config.h"
 
 #ifndef  DSP_H
 #define DSP_H
@@ -23,11 +24,11 @@ class DSP {
         std::vector<double> goertzel(int blocksize, double fs);
         std::vector<double> goertzel(std::vector<float> data, int blocksize, double fs);
         int getTone(std::vector<double> &magnitude);
-        std::vector<int> listen(int samplerate, double toneDuration = 0.07, std::chrono::steady_clock::time_point deadline =
+        std::vector<int> listen(int samplerate, double toneDuration = toneDuration_variabel, std::chrono::steady_clock::time_point deadline =
         std::chrono::steady_clock::time_point::max());
-        std::vector<float> tone(int key, double duration = 0.03);
-        std::vector<float> make_signal(const std::vector<int>& keys, double tone_dur = 0.03, double gap = 0.04);
-        void sendData(const std::vector<int>& keys, double tone_dur = 0.03, double gap = 0.04);
+        std::vector<float> tone(int key, double duration = tone_dur_variabel);
+        std::vector<float> make_signal(const std::vector<int>& keys, double tone_dur = tone_dur_variabel, double gap = tone_gap_variabel);
+        void sendData(const std::vector<int>& keys, double tone_dur = tone_dur_variabel, double gap = tone_gap_variabel);
 
         void requestStop(); //Stop flag for threads
     private:
