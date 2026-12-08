@@ -104,8 +104,8 @@ std::optional<bool> DataProcessing::typeControl(const std::vector<std::int32_t>&
 }
 
 bool DataProcessing::checkValidUDP(std::vector<std::int32_t> inputData) const{
-    for (int i = 0; i < udpPackets.size(); i++) {
-        if(inputData[1] == udpPackets[i][0] && inputData[2] == udpPackets[i][1] && inputData[2] == udpPackets[i][3] ){
+    for (int i = 0; i < movementUdpPackets.size(); i++) {
+        if(inputData[1] == movementUdpPackets[i][0] && inputData[2] == movementUdpPackets[i][1] && inputData[3] == movementUdpPackets[i][2] ){
             return true;
         }
     }
