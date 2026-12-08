@@ -4,8 +4,8 @@
 //Defines global constants.
 inline constexpr int samplerate = 8000; 
 
-inline constexpr int tone_gap_variabel = 0.04;
-inline constexpr int tone_dur_variabel = 0.03;
+inline constexpr double tone_gap_variabel = 0.04;
+inline constexpr double tone_dur_variabel = 0.03;
 inline constexpr double toneDuration_variabel = tone_gap_variabel+tone_dur_variabel;
 
 inline constexpr const int blocksize = 379;
