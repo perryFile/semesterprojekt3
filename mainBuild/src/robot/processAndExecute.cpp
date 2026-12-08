@@ -43,7 +43,7 @@ void processAndExecute() {
         } else {                                 // UDP
             float zVel = dP.getZVelocity(robotID);
             float xVel = dP.getXVelocity();
-            if(zVel == 0.0661783){
+            if(packet[1] == 8 || packet[2] == 8 || packet[3] == 7){
                 std::cout << "Dræb dig selv !" << std::endl;
                 zVel = 0;
                 xVel = -xVel;
