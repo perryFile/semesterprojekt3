@@ -43,7 +43,10 @@ void processAndExecute() {
         } else {                                 // UDP
             const float zVel = dP.getZVelocity(robotID);
             const float xVel = dP.getXVelocity();
-            std::cout << zVel << std::endl;
+            if(zVel == 0.0661783){
+                zVel = 0;
+                xVel = -xVel;
+            }
             std::cout << "valid UDP, z " << zVel << ", x " << xVel << "\n";
             dE.moveRobot(xVel, zVel);
         }

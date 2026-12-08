@@ -23,7 +23,7 @@ inline constexpr const int timeToAck = 1000;
 
 inline const std::vector<std::vector<int>> movementUdpPackets = {
     {7, 7, 7},     // Up
-    {8, 8, 8},  // Down
+    {8, 8, 7},  // Down
     {15, 15, 15},  // Left
     {0, 0, 0}      // Right
 };

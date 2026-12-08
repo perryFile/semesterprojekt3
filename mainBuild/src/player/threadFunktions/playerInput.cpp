@@ -27,7 +27,7 @@ void playerInput()
         switch (key) {
             // Player 1 controls
             case Key::Up:    player = 1; pressedKey = 1; data = {player1Udp, 7, 7, 7}; break;
-            case Key::Down:  player = 1; pressedKey = 2; data = {player1Udp, 8, 8, 8}; break;
+            case Key::Down:  player = 1; pressedKey = 2; data = {player1Udp, 8, 8, 7}; break;
             case Key::Left:  player = 1; pressedKey = 3; data = {player1Udp, 15, 15, 15}; break;
             case Key::Right: player = 1; pressedKey = 4; data = {player1Udp, 0, 0, 0}; break;
 
@@ -71,7 +71,7 @@ void playerInput()
 
             // Player 2 controls
             case Key::W:     player = 2; pressedKey = 1; data = {player2Udp, 7, 7, 7}; break;
-            case Key::S:     player = 2; pressedKey = 2; data = {player2Udp, 8, 8, 8}; break;
+            case Key::S:     player = 2; pressedKey = 2; data = {player2Udp, 8, 8, 7}; break;
             case Key::A:     player = 2; pressedKey = 3; data = {player2Udp, 15, 15, 15}; break;
             case Key::D:     player = 2; pressedKey = 4; data = {player2Udp, 0, 0, 0}; break;
             case Key::Q:   
