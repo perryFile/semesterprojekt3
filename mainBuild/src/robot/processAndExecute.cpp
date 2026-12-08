@@ -22,7 +22,12 @@ void processAndExecute() {
             continue;   // nu er typeControl(packet).value() sikker
         }
 
-       if (dP.typeControl(packet).value()) {   // TCP
+        for(int i : packet){
+            std::cout << i << " ";
+        }
+        std::cout << "\n";
+
+        if (dP.typeControl(packet).value()) {   // TCP
             bool isDuplicate = false;
             if (auto tcp = dP.decodeTcpPacket(robotID, isDuplicate)) {
                 // ACK altid, også ved dublet
