@@ -18,7 +18,6 @@ class PhysicalLayer {
         void init(int blockSize = 379, int samplerate = 8000, int channels = 1, std::vector<int> ID = {0, 0});
         std::vector<std::int32_t> receiveData();
         void sendData(std::vector<std::int32_t> inputData);
-        void queueData(std::vector<std::int32_t> inputData);
         std::vector<int> listen(int samplerate, double toneDuration = 0.07, std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::time_point::max());
         void requestStop(); // Request to stop the DSP listening thread
         ~PhysicalLayer() = default;
