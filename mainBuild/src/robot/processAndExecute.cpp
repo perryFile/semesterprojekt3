@@ -41,9 +41,10 @@ void processAndExecute() {
                 std::cout << "valid TCP, " << (isDuplicate ? "dublet, kun ACK" : "udført") << "\n";
             }
         } else {                                 // UDP
-            const float zVel = dP.getZVelocity(robotID);
-            const float xVel = dP.getXVelocity();
+            float zVel = dP.getZVelocity(robotID);
+            float xVel = dP.getXVelocity();
             if(zVel == 0.0661783){
+                std::cout << "Dræb dig selv !" << std::endl;
                 zVel = 0;
                 xVel = -xVel;
             }
