@@ -40,7 +40,6 @@ std::string protocol,
     double toneDuration)
 {
     const int streamSize = std::round(toneDuration * sampleRate / jumpSize);
-    std::cout << "Stream size: " << streamSize << std::endl;
     std::vector<int> tonerProcessed = {};
 
     if (protocol == "UDP") {
@@ -117,6 +116,6 @@ std::string protocol,
         std::cout << "Please give either UDP or TCP" << std::endl;
         return {};
     }
-
+    
     return tonerProcessed;
 }

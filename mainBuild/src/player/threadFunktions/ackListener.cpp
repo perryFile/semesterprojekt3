@@ -32,11 +32,11 @@ void ackListener(std::vector<int> data, std::atomic<bool>& ackReceived,
     while (!ackReceived){
         if(state == State::LISTEN){
             std::this_thread::sleep_for(
-            std::chrono::milliseconds(timeToAck));
+            std::chrono::milliseconds(timeToAck-10));
             auto deadline = std::chrono::steady_clock::now()
-                + std::chrono::seconds(3);
+                + std::chrono::seconds(2);
             mtx.lock();
-            std::vector<int> toner = pL.listen(samplerate, toneDuration, deadline);
+            std::vector<int> toner = pL.listen(samplerate, toneDuration_variabel, deadline);
             mtx.unlock();
             std::lock_guard<std::mutex> lock(mtx);
             if (dP.validateAck(toner, computerID, robotID, packetNumber)){

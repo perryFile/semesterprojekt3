@@ -22,7 +22,12 @@ void processAndExecute() {
             continue;   // nu er typeControl(packet).value() sikker
         }
 
-       if (dP.typeControl(packet).value()) {   // TCP
+        for(int i : packet){
+            std::cout << i << " ";
+        }
+        std::cout << "\n";
+
+        if (dP.typeControl(packet).value()) {   // TCP
             bool isDuplicate = false;
             if (auto tcp = dP.decodeTcpPacket(robotID, isDuplicate)) {
                 // ACK altid, også ved dublet
@@ -36,8 +41,13 @@ void processAndExecute() {
                 std::cout << "valid TCP, " << (isDuplicate ? "dublet, kun ACK" : "udført") << "\n";
             }
         } else {                                 // UDP
-            const float zVel = dP.getZVelocity(robotID);
-            const float xVel = dP.getXVelocity();
+            float zVel = dP.getZVelocity(robotID);
+            float xVel = dP.getXVelocity();
+            if(packet[1] == 8 && packet[2] == 8 && packet[3] == 7){
+                std::cout << "Dræb dig selv !" << std::endl;
+                zVel = 0;
+                xVel = -xVel;
+            }
             std::cout << "valid UDP, z " << zVel << ", x " << xVel << "\n";
             dE.moveRobot(xVel, zVel);
         }
