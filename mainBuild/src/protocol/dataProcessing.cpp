@@ -1,6 +1,7 @@
 // dataProcessing.cpp
 #include "protocol/dataProcessing.h"
 #include <iostream>
+#include "common/config.h"
 
 
 
@@ -102,6 +103,15 @@ std::optional<bool> DataProcessing::typeControl(const std::vector<std::int32_t>&
     return std::nullopt;                                    
 }
 
+bool DataProcessing::checkValidUDP(std::vector<std::int32_t> inputData) const{
+    for (int i = 0; i < udpPackets.size(); i++) {
+        if(inputData[1] == udpPackets[i][0] && inputData[2] == udpPackets[i][1] && inputData[2] == udpPackets[i][3] ){
+            return true;
+        }
+    }
+    return false; // Unvalid UDP packet
+}
+
 // Passer robotID med om pakken der er sendt er en TCP eller UDP
 bool DataProcessing::isValidPacket(int robotID, const std::vector<std::int32_t>& inputData) const {
     
@@ -117,11 +127,11 @@ bool DataProcessing::isValidPacket(int robotID, const std::vector<std::int32_t>&
                 return false;   // forkert pakketype til dette ID
             }
 
-            // Kun TCP-pakker har en CRC
-            return *type ? crcCheck(inputData) : true;
+            // Kun TCP-pakker har en CRC. Retunerer true hvis type er false fordi så har vi udp pakke, ellers hvis type er true tjekker den crc og retunerer den.
+            return *type ? crcCheck(inputData) : checkValidUDP(inputData);
         }
     }
-
+    
     return false;
 }
 

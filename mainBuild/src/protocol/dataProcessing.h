@@ -49,6 +49,8 @@ class DataProcessing {
         bool validateAck(const std::vector<std::int32_t>& ackData, std::int32_t ComputerID, std::int32_t RobotID, std::int32_t PacketNumber) const;
         int getCommand(const TcpPacket& packet);
 
+        bool checkValidUDP (std::vector<std::int32_t> inputData) const;
+
         ~DataProcessing() = default;
 
     private:

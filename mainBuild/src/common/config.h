@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 
 //Defines global constants.
 inline constexpr int samplerate = 8000; 
@@ -15,3 +16,9 @@ inline int UdpID = 0;
 inline int TcpID = 1; 
 
 inline constexpr const int timeToAck = 1000;
+
+std::vector<std::vector<int>> udpPackets = {
+    {7, 7, 7},   // Up
+    {15, 15, 15},// Left
+    {0, 0, 0}    // Right
+};
