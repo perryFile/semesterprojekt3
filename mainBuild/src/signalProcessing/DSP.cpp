@@ -318,10 +318,6 @@ std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::s
         if(state == State::LISTEN){
             numberOfBlocks++;
             if(numberOfBlocks >= numberOfBlocksWanted) {
-                // Udskriv toner til terminalen
-                for (int t : toner) {
-                     std::cout << t << " ";
-                }
                 std::cout << std::endl;
                 std::cout << "Data gemt i filen data.txt" << std::endl;
                 for (const std::vector<float>& samples : data) {
