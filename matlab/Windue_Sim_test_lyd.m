@@ -1,39 +1,99 @@
 clear; clc; close all;
 
 %% Indlæs data
-data = readmatrix("DSP/build/data.txt");
+
+data = readmatrix("data.txt");
 data = data(:);
 
 fs = 8000;
 
-%% Sliding window indstillinger (samme som C++)
-WINDOW_SIZE = 320;  % 40 ms = 320 samples
-HOP_SIZE = 51;     % 10 ms = 80 samples
+%% Sliding window indstillinger
 
-% Antal vinduer
+WINDOW_SIZE = 320;  % 40 ms
+HOP_SIZE = 51;      % 6.375 ms
+
 numBlocks = floor((length(data) - WINDOW_SIZE) / HOP_SIZE) + 1;
 
 if numBlocks < 1
     error('Ikke nok samples til ét vindue.');
 end
 
-%% Beregn Hann-vindue (samme som C++)
+%% Beregn vinduesfunktioner
 
 n = (0:WINDOW_SIZE-1)';
+a = 2*pi*n/(WINDOW_SIZE-1);
 
-hann = 0.5 * (1 - cos(2*pi*n/(WINDOW_SIZE-1)));
+% Rectangular
+rectangular = ones(WINDOW_SIZE,1);
 
-% Korrektionsfaktor for Hann-vinduets dæmpning
-windowSum = sum(hann);
-correctionFactor = WINDOW_SIZE/windowSum;
+% Hann
+hann = 0.5 * (1 - cos(a));
+
+% Hamming
+hamming = 0.54 - 0.46*cos(a);
+
+% Blackman
+blackman = 0.42 ...
+         - 0.50*cos(a) ...
+         + 0.08*cos(2*a);
+
+% Blackman-Harris
+blackmanHarris = 0.35875 ...
+               - 0.48829*cos(a) ...
+               + 0.14128*cos(2*a) ...
+               - 0.01168*cos(3*a);
+
+% Kaiser
+beta = 5;
+
+kaiser = besseli(0, beta*sqrt(1-(2*n/(WINDOW_SIZE-1)-1).^2)) ...
+       / besseli(0,beta);
+
+% Flat Top
+flatTop = 0.21557895 ...
+        - 0.41663158*cos(a) ...
+        + 0.277263158*cos(2*a) ...
+        - 0.083578947*cos(3*a) ...
+        + 0.006947368*cos(4*a);
+
+%% Saml alle vinduer
+
+windows = [rectangular, ...
+           hann, ...
+           hamming, ...
+           blackman, ...
+           blackmanHarris, ...
+           kaiser, ...
+           flatTop];
+
+windowNames = { ...
+    'Rectangular', ...
+    'Hann', ...
+    'Hamming', ...
+    'Blackman', ...
+    'Blackman-Harris', ...
+    'Kaiser', ...
+    'Flat Top'};
+
+numWindows = size(windows,2);
+
+%% Beregn korrektionsfaktorer
+
+windowSum = sum(windows,1);
+
+correctionFactors = WINDOW_SIZE ./ windowSum;
+
+disp(table(windowNames', correctionFactors', ...
+    'VariableNames', {'Window','CorrectionFactor'}));
 
 %% Frekvensakse
 
 f = (0:floor(WINDOW_SIZE/2)) * fs / WINDOW_SIZE;
 
-% Magnituder med og uden Hann
-magnitudesNormal = zeros(numBlocks, length(f));
-magnitudesHann = zeros(numBlocks, length(f));
+% Dimensioner:
+% (bloknummer, frekvensindeks, vinduestype)
+
+magnitudes = zeros(numBlocks, length(f), numWindows);
 
 %% Beregn FFT for alle vinduer
 
@@ -42,47 +102,36 @@ for i = 1:numBlocks
     % Startindeks for aktuelt vindue
     startIdx = (i-1)*HOP_SIZE + 1;
 
-    % Indekser for vinduet
+    % Indekser
     idx = startIdx:(startIdx + WINDOW_SIZE - 1);
 
-    % Udtræk vinduet
+    % Udtræk blok
     block = data(idx);
 
-    %% FFT uden Hann
+    for w = 1:numWindows
 
-    Y = fft(block);
+        % Anvend vinduesfunktion
+        windowedBlock = block .* windows(:,w);
 
-    magnitude = abs(Y(1:length(f))) / WINDOW_SIZE;
+        % Beregn FFT
+        Y = fft(windowedBlock);
 
-    % Ensidet amplitudespektrum
-    if mod(WINDOW_SIZE, 2) == 0
-        magnitude(2:end-1) = 2*magnitude(2:end-1);
-    else
-        magnitude(2:end) = 2*magnitude(2:end);
+        magnitude = abs(Y(1:length(f))) / WINDOW_SIZE;
+
+        % Ensidet amplitudespektrum
+        if mod(WINDOW_SIZE,2) == 0
+            magnitude(2:end-1) = 2*magnitude(2:end-1);
+        else
+            magnitude(2:end) = 2*magnitude(2:end);
+        end
+
+        % Korriger for vinduets dæmpning
+        magnitude = magnitude * correctionFactors(w);
+
+        % Gem resultat
+        magnitudes(i,:,w) = magnitude.';
+
     end
-
-    magnitudesNormal(i,:) = magnitude;
-
-    %% FFT med Hann
-
-    % Anvend Hann-vinduet
-    blockHann = block .* hann;
-
-    YHann = fft(blockHann);
-
-    magnitudeHann = abs(YHann(1:length(f))) / WINDOW_SIZE;
-
-    % Ensidet amplitudespektrum
-    if mod(WINDOW_SIZE, 2) == 0
-        magnitudeHann(2:end-1) = 2*magnitudeHann(2:end-1);
-    else
-        magnitudeHann(2:end) = 2*magnitudeHann(2:end);
-    end
-
-    % Korriger for Hann-vinduets dæmpning
-    magnitudeHann = magnitudeHann * correctionFactor;
-
-    magnitudesHann(i,:) = magnitudeHann;
 
 end
 
@@ -90,7 +139,6 @@ end
 
 fig = figure('Position', [100 100 1100 750]);
 
-% Første vindue
 block = data(1:WINDOW_SIZE);
 t = (0:WINDOW_SIZE-1) / fs;
 
@@ -98,99 +146,102 @@ t = (0:WINDOW_SIZE-1) / fs;
 
 ax1 = subplot(2,1,1);
 
-hSignal = plot(ax1, t, block, 'LineWidth', 1.5);
+hSignal = plot(ax1,t,block,'LineWidth',1.5);
 
-xlabel(ax1, 'Tid [s]');
-ylabel(ax1, 'Amplitude');
-title(ax1, 'Signal i tidsdomænet');
+xlabel(ax1,'Tid [s]');
+ylabel(ax1,'Amplitude');
+title(ax1,'Signal i tidsdomænet');
 
-xlim(ax1, [t(1) t(end)]);
+xlim(ax1,[t(1) t(end)]);
 
-maxAmplitude = max(abs(data));
-ylim(ax1, [-maxAmplitude maxAmplitude]*1.1 + [-eps eps]);
+maxAmplitude = max(abs(data)) * max(abs(windows(:)));
 
-grid(ax1, 'on');
+ylim(ax1,[-maxAmplitude maxAmplitude]*1.1 + [-eps eps]);
+
+grid(ax1,'on');
 
 %% Subplot 2: FFT
 
 ax2 = subplot(2,1,2);
 
-hFFT = plot(ax2, f, magnitudesNormal(1,:), 'LineWidth', 1.5);
+hFFT = plot(ax2,f,magnitudes(1,:,1),'LineWidth',1.5);
 
-xlabel(ax2, 'Frekvens [Hz]');
-ylabel(ax2, 'Amplitude');
-title(ax2, 'FFT af mikrofondata');
+xlabel(ax2,'Frekvens [Hz]');
+ylabel(ax2,'Amplitude');
+title(ax2,'FFT af mikrofondata');
 
-xlim(ax2, [0 2000]);
+xlim(ax2,[0 2000]);
 
-% Samme y-akse med og uden Hann
-maxMagnitude = max([magnitudesNormal(:); magnitudesHann(:)]);
+% Samme y-akse for alle vinduer
+maxMagnitude = max(magnitudes(:));
 
-ylim(ax2, [0 maxMagnitude*1.1 + eps]);
+ylim(ax2,[0 maxMagnitude*1.1 + eps]);
 
-grid(ax2, 'on');
+grid(ax2,'on');
 
-% Plads til slider
+% Plads til brugerinterface
 ax1.Position = [0.1 0.59 0.85 0.32];
 ax2.Position = [0.1 0.20 0.85 0.32];
 
 %% Slider
 
 slider = uicontrol( ...
-    'Style', 'slider', ...
-    'Min', 1, ...
-    'Max', max(2,numBlocks), ...
-    'Value', 1, ...
-    'Units', 'normalized', ...
-    'Position', [0.15 0.10 0.7 0.04], ...
-    'SliderStep', [1/max(1,numBlocks-1) ...
-                   min(1,10/max(1,numBlocks-1))]);
+    'Style','slider', ...
+    'Min',1, ...
+    'Max',max(2,numBlocks), ...
+    'Value',1, ...
+    'Units','normalized', ...
+    'Position',[0.15 0.10 0.7 0.04], ...
+    'SliderStep',[1/max(1,numBlocks-1) ...
+                  min(1,10/max(1,numBlocks-1))]);
+
+if numBlocks == 1
+    slider.Enable = 'off';
+end
 
 %% Play/Pause
 
 playButton = uicontrol( ...
-    'Style', 'togglebutton', ...
-    'String', 'Play', ...
-    'Units', 'normalized', ...
-    'Position', [0.45 0.02 0.1 0.06]);
+    'Style','togglebutton', ...
+    'String','Play', ...
+    'Units','normalized', ...
+    'Position',[0.45 0.02 0.1 0.06]);
 
-%% Checkbox: Hann-vindue
+%% Dropdown: Vælg vinduesfunktion
 
-hannCheckbox = uicontrol( ...
-    'Style', 'checkbox', ...
-    'String', 'Brug Hann-vindue', ...
-    'Value', 0, ...
-    'Units', 'normalized', ...
-    'Position', [0.72 0.02 0.2 0.06], ...
-    'FontSize', 11);
+windowDropdown = uicontrol( ...
+    'Style','popupmenu', ...
+    'String',windowNames, ...
+    'Value',1, ...
+    'Units','normalized', ...
+    'Position',[0.70 0.02 0.25 0.06], ...
+    'FontSize',11);
 
 %% Callbacks
 
 slider.Callback = @(src,event) updatePlot( ...
     round(src.Value), ...
-    hSignal, hFFT, data, ...
-    magnitudesNormal, magnitudesHann, hann, hannCheckbox, ...
-    ax1, ax2, WINDOW_SIZE, HOP_SIZE, fs, numBlocks);
+    hSignal,hFFT,data, ...
+    magnitudes,windows,windowNames,windowDropdown, ...
+    ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks);
 
-hannCheckbox.Callback = @(src,event) updatePlot( ...
+windowDropdown.Callback = @(src,event) updatePlot( ...
     round(slider.Value), ...
-    hSignal, hFFT, data, ...
-    magnitudesNormal, magnitudesHann, hann, hannCheckbox, ...
-    ax1, ax2, WINDOW_SIZE, HOP_SIZE, fs, numBlocks);
+    hSignal,hFFT,data, ...
+    magnitudes,windows,windowNames,windowDropdown, ...
+    ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks);
 
 playButton.Callback = @(src,event) playAnimation( ...
-    src, slider, ...
-    hSignal, hFFT, data, ...
-    magnitudesNormal, magnitudesHann, hann, hannCheckbox, ...
-    ax1, ax2, WINDOW_SIZE, HOP_SIZE, fs, numBlocks);
-
+    src,slider, ...
+    hSignal,hFFT,data, ...
+    magnitudes,windows,windowNames,windowDropdown, ...
+    ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks);
 
 %% Opdater plots
 
-function updatePlot(blockNum, hSignal, hFFT, data, ...
-                    magnitudesNormal, magnitudesHann, ...
-                    hann, hannCheckbox, ...
-                    ax1, ax2, WINDOW_SIZE, HOP_SIZE, fs, numBlocks)
+function updatePlot(blockNum,hSignal,hFFT,data, ...
+                    magnitudes,windows,windowNames,windowDropdown, ...
+                    ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks)
 
     blockNum = min(max(round(blockNum),1),numBlocks);
 
@@ -199,65 +250,55 @@ function updatePlot(blockNum, hSignal, hFFT, data, ...
 
     % Udtræk aktuelt vindue
     idx = startIdx:(startIdx + WINDOW_SIZE - 1);
+
     block = data(idx);
 
-    % Tidsakse for aktuelt vindue
+    % Tidsakse
     t = (idx-1) / fs;
 
-    %% Tjek om Hann er aktiveret
+    %% Vælg vinduesfunktion
 
-    if hannCheckbox.Value == 1
+    windowIndex = windowDropdown.Value;
 
-        % Anvend Hann på signalet
-        block = block .* hann;
+    windowType = windowNames{windowIndex};
 
-        % Vælg FFT med Hann
-        magnitude = magnitudesHann(blockNum,:);
+    % Anvend vinduesfunktion i tidsdomænet
+    block = block .* windows(:,windowIndex);
 
-        windowType = 'Med Hann';
-
-    else
-
-        % Vælg FFT uden Hann
-        magnitude = magnitudesNormal(blockNum,:);
-
-        windowType = 'Uden Hann';
-
-    end
+    % Hent tilhørende FFT
+    magnitude = magnitudes(blockNum,:,windowIndex);
 
     %% Opdater tidsdomæne
 
-    set(hSignal, 'XData', t, 'YData', block);
+    set(hSignal,'XData',t,'YData',block);
 
-    xlim(ax1, [t(1) t(end)]);
+    xlim(ax1,[t(1) t(end)]);
 
     %% Opdater FFT
 
-    set(hFFT, 'YData', magnitude);
+    set(hFFT,'YData',magnitude);
 
     %% Opdater titler
 
     currentTime = (blockNum-1)*HOP_SIZE/fs;
 
-    title(ax1, sprintf( ...
+    title(ax1,sprintf( ...
         'Tidsdomæne - Vindue %d/%d (%s)', ...
-        blockNum, numBlocks, windowType));
+        blockNum,numBlocks,windowType));
 
-    title(ax2, sprintf( ...
+    title(ax2,sprintf( ...
         'FFT - Tid: %.3f s (%s)', ...
-        currentTime, windowType));
+        currentTime,windowType));
 
     drawnow;
 
 end
 
-
 %% Afspil animation
 
-function playAnimation(button, slider, hSignal, hFFT, ...
-                       data, magnitudesNormal, magnitudesHann, ...
-                       hann, hannCheckbox, ax1, ax2, ...
-                       WINDOW_SIZE, HOP_SIZE, fs, numBlocks)
+function playAnimation(button,slider,hSignal,hFFT,data, ...
+                       magnitudes,windows,windowNames,windowDropdown, ...
+                       ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks)
 
     if button.Value == 0
         button.String = 'Play';
@@ -278,12 +319,10 @@ function playAnimation(button, slider, hSignal, hFFT, ...
 
         slider.Value = i;
 
-        updatePlot(i, hSignal, hFFT, data, ...
-            magnitudesNormal, magnitudesHann, ...
-            hann, hannCheckbox, ...
-            ax1, ax2, WINDOW_SIZE, HOP_SIZE, fs, numBlocks);
+        updatePlot(i,hSignal,hFFT,data, ...
+            magnitudes,windows,windowNames,windowDropdown, ...
+            ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks);
 
-        % Flyt animationen med 10 ms per vindue
         pause(HOP_SIZE/fs);
 
     end

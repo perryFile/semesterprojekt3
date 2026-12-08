@@ -5,11 +5,15 @@
 #include <algorithm>
 #include <string>
 #include <stdexcept>
+#include <array>
+#include <iomanip>
+#include <thread>
 
 #include <cstdint>
 #include <vector>
 #include <stdexcept>
 #include "common/init.h"
+#include "common/config.h"
 
 # define M_PI           3.14159265358979323846
 
@@ -255,14 +259,6 @@ std::vector<double> DSP::getDtmfFrequencies() const {
 
 std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::steady_clock::time_point deadline) {
     std::vector<int> toner;
-
-    const int WINDOW_SIZE = 220;
-    const int HOP_SIZE = 11;
-    int nIdBits = 10; //Hvor mange id skal høre for at aktivere.
-
-    const int UdpBlockAmount = 7;
-    const int TcpBlockAmount = 10;
-
     std::vector<std::vector<float>> data = {};
 
     // Beregn Hann-vinduet én gang
