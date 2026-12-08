@@ -180,7 +180,7 @@ bool DataProcessing::crcCheck(const std::vector<std::int32_t>& inputData) const 
 std::vector<std::int32_t> DataProcessing::ACKTcpPacket(std::int32_t computerID, std::int32_t robotID, std::int32_t packetNumber) {
     // Gather the data for the ACK packet
     std::vector<std::int32_t> output_data;
-    output_data = {computerID, packetNumber/16, packetNumber%16, robotID}; 
+    output_data = {computerID, robotID, packetNumber/16, packetNumber%16}; 
     // Calculate the CRC for the ACK packet
     std::vector<std::int32_t> ack_packet;
     std::int32_t crc = crc8(output_data, output_data.size());
@@ -216,10 +216,11 @@ int DataProcessing::getCommand(const TcpPacket& packet) {
 
 
 bool DataProcessing::validateAck(const std::vector<std::int32_t>& ackData, std::int32_t ComputerID, std::int32_t RobotID, std::int32_t PacketNumber) const {
-    if (ackData.size() != 4) return false;
+    if (ackData.size() != 6) return false;
     if (ackData[0] != ComputerID) return false;
     if (ackData[1] != RobotID) return false;
     if (ackData[2] * 16 + ackData[3] != PacketNumber) return false;
+    if (ackData[4] * 16 + ackData[5] != crc8({ComputerID, RobotID, PacketNumber/16, PacketNumber%16}, 4)) return false;
 
     return true;
 }

@@ -7,11 +7,11 @@ inline constexpr const int blocksize = 379;
 inline constexpr const int channels = 1;
 
 
-inline constexpr const int computerID = 4;
+inline constexpr const int computerID = 5;
 inline constexpr const int computerIDudp = 4;
 inline constexpr const int computerIDtcp = 5;
 
 inline int UdpID = 0; 
 inline int TcpID = 1; 
 
-inline constexpr const int timeToAck = 200;
+inline constexpr const int timeToAck = 1000;
