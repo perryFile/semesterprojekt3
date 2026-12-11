@@ -361,9 +361,16 @@ std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::s
                     numStartBitsTCP++;
                     numberOfBlocksWanted = TcpBlockAmount;
                     toner.push_back(tone);
-                    protocol = "TCP";
                 }
-                if (numStartBitsUDP >= nIdBits || numStartBitsTCP >= nIdBits) {
+                
+                if (numStartBitsUDP >= nIdBits) {
+                    protocol = "UDP";
+                    numberOfBlocksWanted = UdpBlockAmount;
+                    state = State::LISTEN;
+                }
+                else if (numStartBitsTCP >= nIdBits) {
+                    protocol = "TCP";
+                    numberOfBlocksWanted = TcpBlockAmount;
                     state = State::LISTEN;
                 }
             }
