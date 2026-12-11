@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 #include "queue.h"
+#include "player/playerConfig.h"
 
 struct RobotPacketType {
     int robotNr; // Hvilket robot vi skal bruge
@@ -56,10 +57,10 @@ class DataProcessing {
     private:
 
         const std::vector<RobotPacketType> robotIDtype = {
-            {0, false},  // id 0: robot 1, UDP
-            {1, true},   // id 1: robot 1, TCP
-            {2, false},  // id 2: robot 2, UDP
-            {3, true}    // id 3: robot 2, TCP
+            {player1Udp, false},  // id 0: robot 1, UDP
+            {player1Tcp, true},   // id 1: robot 1, TCP
+            {player2Udp, false},  // id 2: robot 2, UDP
+            {player2Tcp, true}    // id 3: robot 2, TCP
         };
 
         static constexpr std::size_t UDP_PacketSize = 4;

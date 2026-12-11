@@ -18,7 +18,7 @@ void queueThread()
                     queueList.clear();
                     // læg TCP-pakken forrest
                     queueList.push_front(data);
-                }else {
+                } else {
                     for (auto& queuedData : queueList) {
                     if (!queuedData.empty() && data[0] == queuedData[0]) {
                         queuedData = data;
