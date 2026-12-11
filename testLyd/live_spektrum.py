@@ -69,8 +69,8 @@ def vis_spektrum(audio, mic, vis_overtoner=False):
         line, = ax.plot(freq[visible], np.zeros(np.count_nonzero(visible)), lw=1.3)
         mode = "alle toppe" if vis_overtoner else "harmoniske toppe skjult"
         ax.set(xlim=(0, MAX_HZ), ylim=(0, MIN_Y_MAX),
-               xlabel="Frekvens [Hz]", ylabel="Amplitude (lineær)",
-               title=f'{mic["name"]}  ·  {fs} Hz sampling  ·  {mode}')
+               xlabel="Frequency [Hz]", ylabel="Amplitude (linear)",
+               title=f'{fs} Hz sampling')
         ax.grid(alpha=0.25)
         fig.tight_layout()
 
