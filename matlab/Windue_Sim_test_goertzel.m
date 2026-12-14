@@ -18,7 +18,7 @@ USE_CALIBRATED_NOISE = false;
 
 %% Indlæs data
 
-yDTMF = readmatrix('../testDataWindow/data.txt');
+yDTMF = readmatrix('data.txt');
 yDTMF = yDTMF(:);
 
 numBlocks = floor((numel(yDTMF) - WINDOW_SIZE) / HOP_SIZE) + 1;

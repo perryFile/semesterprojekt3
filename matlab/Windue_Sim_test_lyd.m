@@ -1,16 +1,17 @@
 clear; clc; close all;
 
 %% Indlæs data
-
-data = readmatrix("data.txt");
+ 
+data = readmatrix("data3.txt");
 data = data(:);
+
 
 fs = 8000;
 
 %% Sliding window indstillinger
 
-WINDOW_SIZE = 320;  % 40 ms
-HOP_SIZE = 51;      % 6.375 ms
+WINDOW_SIZE = 220;  % 40 ms
+HOP_SIZE = 11;      % 6.375 ms
 
 numBlocks = floor((length(data) - WINDOW_SIZE) / HOP_SIZE) + 1;
 
@@ -296,9 +297,15 @@ end
 
 %% Afspil animation
 
+%% Afspil animation
+
 function playAnimation(button,slider,hSignal,hFFT,data, ...
                        magnitudes,windows,windowNames,windowDropdown, ...
                        ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks)
+
+    %% Afspilningsindstillinger
+    playbackSpeed = 2;  % Afspilningshastighed
+    FPS = 30;           % Grafiske opdateringer pr. sekund
 
     if button.Value == 0
         button.String = 'Play';
@@ -307,23 +314,33 @@ function playAnimation(button,slider,hSignal,hFFT,data, ...
 
     button.String = 'Pause';
 
-    for i = round(slider.Value):numBlocks
+    startBlock = round(slider.Value);
+    startTime = tic;
 
-        if ~isgraphics(button)
-            return;
-        end
+    while isgraphics(button) && button.Value == 1
 
-        if button.Value == 0
-            break;
-        end
+        frameTime = tic;
+
+        % Forløbet tid korrigeret for afspilningshastighed
+        elapsedTime = toc(startTime) * playbackSpeed;
+
+        % Beregn aktuelt vindue
+        i = startBlock + floor(elapsedTime * fs/HOP_SIZE);
+        i = min(i, numBlocks);
 
         slider.Value = i;
 
+        % Opdater plots
         updatePlot(i,hSignal,hFFT,data, ...
             magnitudes,windows,windowNames,windowDropdown, ...
             ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks);
 
-        pause(HOP_SIZE/fs);
+        if i >= numBlocks
+            break;
+        end
+
+        % Begræns antal grafiske opdateringer
+        pause(max(0, 1/FPS - toc(frameTime)));
 
     end
 
