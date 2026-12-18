@@ -262,18 +262,18 @@ std::vector<int> DSP::listen(int samplerate, double toneDuration, std::chrono::s
     std::vector<std::vector<float>> data = {};
 
     // Beregn Hann-vinduet én gang
-    std::vector<double> hann(WINDOW_SIZE);
+    // std::vector<double> hann(WINDOW_SIZE);
 
-    double windowSum = 0;
+    // double windowSum = 0;
 
-    for (int n = 0; n < WINDOW_SIZE; n++) {
+    // for (int n = 0; n < WINDOW_SIZE; n++) {
 
-        hann[n] = 0.5 * (
-            1 - cos(2 * M_PI * n / (WINDOW_SIZE - 1))
-        );
+    //     hann[n] = 0.5 * (
+    //         1 - cos(2 * M_PI * n / (WINDOW_SIZE - 1))
+    //     );
 
-        windowSum += hann[n];
-    }
+    //     windowSum += hann[n];
+    // }
 
     // Korrektionsfaktor for Hann-vinduets dæmpning
     const double correctionFactor = WINDOW_SIZE / windowSum;
