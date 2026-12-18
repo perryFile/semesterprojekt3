@@ -7,6 +7,6 @@ inline constexpr const int player2Tcp = 7;
 //Not used for now.
 const int ackMaxRetries = 3;
 
-inline constexpr const int timeForAbility = 5000; // 30 seconds
+inline constexpr const int timeForAbility = 30000; // 30 seconds
 
 inline constexpr const int deadline_variable = 1000; // Listen for 1 second before timeout

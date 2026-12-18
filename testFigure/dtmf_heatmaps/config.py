@@ -8,10 +8,10 @@ SHOW_FIGURES = True
 
 # Matplotlibs globale typografi og layout.
 FONT_FAMILY = "DejaVu Sans"
-FONT_SIZE = 12
+FONT_SIZE = 16
 TITLE_SIZE = 16
 TITLE_WEIGHT = "bold"
-AXIS_LABEL_SIZE = 13
+AXIS_LABEL_SIZE = 16
 TICK_LABEL_SIZE = 11
 LEGEND_SIZE = 11
 FIGURE_SIZE = (7.2, 6.0)  # inches
@@ -48,7 +48,7 @@ COLORBAR_ENABLED = True
 COLORBAR_LABEL = "Succesrate [%]"
 COLORBAR_TICKS = (0, 20, 40, 60, 80, 100)
 COLORBAR_PAD = 0.035
-COLORBAR_SHRINK = 0.88
+COLORBAR_SHRINK = 1
 COLORBAR_FRACTION = 0.06
 
 # Celler og tal.
@@ -67,12 +67,12 @@ ORIGIN = "upper"  # Foerste raekke fra tabellen vises oeverst.
 # De fysiske akser er ikke angivet i testdata; erstat disse med de rigtige.
 X_LABEL = "Column"
 Y_LABEL = "Row"
-X_TICKS = (1, 2, 3, 4, 5, 6)
-Y_TICKS = (1, 2, 3, 4, 5, 6)
+X_TICKS = (0, 1, 2, 3, 4, 5)
+Y_TICKS = (5, 4, 3, 2, 1, 0)
 X_TICK_ROTATION = 0
 Y_TICK_ROTATION = 0
-TITLE_WITHOUT_NOISE = "Without motor noise – Hann-window"
-TITLE_WITH_NOISE = "With motor noise – Hann-window"
+TITLE_WITHOUT_NOISE = "Without motor noise"
+TITLE_WITH_NOISE = "With motor noise"
 SHOW_TITLE = True
 SHOW_TOTAL_RATE = True
 TITLE_PAD = 12

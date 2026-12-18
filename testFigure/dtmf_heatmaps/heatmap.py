@@ -2,10 +2,13 @@
 import argparse
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.offsetbox import AnnotationBbox, DrawingArea
+from matplotlib.patches import Rectangle
+from matplotlib.text import Text
 from matplotlib.ticker import FixedLocator
 
 import config as cfg
-from data import WITHOUT_NOISE, WITH_NOISE, TRIALS_PER_CELL
+from data2 import WITHOUT_NOISE, WITH_NOISE, TRIALS_PER_CELL
 
 
 def cell_label(correct, percent):
@@ -27,6 +30,31 @@ def contrasting_text_color(rgba):
                           ((rgb + 0.055) / 1.055) ** 2.4)
     luminance = np.dot(linear_rgb, [0.2126, 0.7152, 0.0722])
     return "black" if luminance > 0.179 else "white"
+
+
+def draw_speaker(ax, rows):
+    """Vis 1 m fra højttalerboksen til midten af gitterets nederste kant."""
+    front_y = -1 / rows
+    font_size = cfg.TICK_LABEL_SIZE
+    width, height = 5.7 * font_size, 2.3 * font_size
+    box = DrawingArea(width, height)
+    box.add_artist(Rectangle((0, 0), width, height, facecolor="#D9D9D9",
+                             edgecolor="#555555", linewidth=1))
+    box.add_artist(Text(width / 2, height / 2, "Speakers", ha="center", va="center",
+                        fontsize=font_size, fontweight="bold"))
+    ax.add_artist(AnnotationBbox(
+        box, (0.5, front_y), xycoords="axes fraction", box_alignment=(0.5, 1),
+        frameon=False, pad=0, annotation_clip=False,
+    ))
+    ax.annotate(
+        "", xy=(0.5, 0), xytext=(0.5, front_y), xycoords="axes fraction",
+        annotation_clip=False,
+        arrowprops=dict(arrowstyle="<|-|>,head_length=0.55,head_width=0.25",
+                        mutation_scale=15, linewidth=2, color="black", shrinkA=0, shrinkB=0),
+    )
+    ax.annotate("1 m", xy=(0.5, front_y / 2), xycoords="axes fraction",
+                xytext=(-8, 0), textcoords="offset points", ha="right", va="center",
+                fontsize=font_size, annotation_clip=False)
 
 
 def plot_heatmap(data, title, filename):
@@ -51,16 +79,18 @@ def plot_heatmap(data, title, filename):
                    interpolation=cfg.INTERPOLATION,
                    aspect=cfg.ASPECT, origin=cfg.ORIGIN)
 
-    ax.set_xticks(np.arange(cols), labels=cfg.X_TICKS,
-                  rotation=cfg.X_TICK_ROTATION)
-    ax.set_yticks(np.arange(rows), labels=cfg.Y_TICKS,
-                  rotation=cfg.Y_TICK_ROTATION)
+    ax.set_xticks(np.arange(cols), labels=[f"{x} m" for x in cfg.X_TICKS],
+                  rotation=cfg.X_TICK_ROTATION, fontsize=cfg.RC_PARAMS["xtick.labelsize"]+2)
+    ax.set_yticks(np.arange(rows), labels=[f"{y} m" for y in cfg.Y_TICKS],
+                  rotation=cfg.Y_TICK_ROTATION, fontsize=cfg.RC_PARAMS["ytick.labelsize"]+2)
+    ax.xaxis.tick_top()
+    ax.xaxis.set_label_position("top")
     ax.set_xlabel(cfg.X_LABEL)
     ax.set_ylabel(cfg.Y_LABEL)
     if cfg.SHOW_TITLE:
         full_title = title
         if cfg.SHOW_TOTAL_RATE:
-            full_title += f"\nSamlet: {total_correct}/{total_trials} ({total_rate:.1f} %)"
+            full_title += f"\nTotal: {total_correct}/{total_trials} ({total_rate:.1f} %)"
         ax.set_title(full_title, pad=cfg.TITLE_PAD)
 
     if cfg.CELL_GRID:
@@ -68,7 +98,7 @@ def plot_heatmap(data, title, filename):
         ax.yaxis.set_minor_locator(FixedLocator(np.arange(rows + 1) - 0.5))
         ax.grid(which="minor", color=cfg.CELL_GRID_COLOR,
                 linewidth=cfg.CELL_GRID_WIDTH, alpha=cfg.CELL_GRID_ALPHA)
-        ax.tick_params(which="minor", bottom=False, left=False)
+        ax.tick_params(which="minor", bottom=False, top=False, left=False)
 
     if cfg.ANNOTATE_CELLS:
         for (row, col), correct in np.ndenumerate(data):
@@ -79,11 +109,13 @@ def plot_heatmap(data, title, filename):
                     fontweight=cfg.ANNOTATION_WEIGHT,
                     color=contrasting_text_color(im.cmap(im.norm(percent))))
 
+    draw_speaker(ax, rows)
+
     if cfg.COLORBAR_ENABLED:
-        colorbar = fig.colorbar(im, ax=ax, ticks=cfg.COLORBAR_TICKS,
-                                pad=cfg.COLORBAR_PAD,
-                                shrink=cfg.COLORBAR_SHRINK,
-                                fraction=cfg.COLORBAR_FRACTION)
+        bar_height = cfg.COLORBAR_SHRINK
+        cax = ax.inset_axes([1 + cfg.COLORBAR_PAD, (1 - bar_height) / 2,
+                             cfg.COLORBAR_FRACTION, bar_height])
+        colorbar = fig.colorbar(im, cax=cax, ticks=cfg.COLORBAR_TICKS)
         colorbar.set_label(cfg.COLORBAR_LABEL)
 
     cfg.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

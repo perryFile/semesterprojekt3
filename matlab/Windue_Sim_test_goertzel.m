@@ -18,7 +18,7 @@ USE_CALIBRATED_NOISE = false;
 
 %% Indlæs data
 
-yDTMF = readmatrix('data.txt');
+yDTMF = readmatrix('dataMedStøj2.txt');
 yDTMF = yDTMF(:);
 
 numBlocks = floor((numel(yDTMF) - WINDOW_SIZE) / HOP_SIZE) + 1;

@@ -5,8 +5,8 @@
 //Defines global constants.
 inline constexpr int samplerate = 8000; 
 
-inline constexpr double tone_gap_variabel = 0.02;
-inline constexpr double tone_dur_variabel = 0.03;
+inline constexpr double tone_gap_variabel = 0.01;
+inline constexpr double tone_dur_variabel = 0.02;
 inline constexpr double toneDuration_variabel = tone_gap_variabel+tone_dur_variabel;
 
 inline constexpr const int blocksize = 379;
@@ -21,9 +21,9 @@ inline constexpr double blockDuration = (1.0 / samplerate) * blocksize;
 inline const int UdpBlockAmount = std::ceil(4 * toneDuration_variabel / blockDuration)+1;
 inline const int TcpBlockAmount = std::ceil(6 * toneDuration_variabel / blockDuration)+1;
 
-inline constexpr const int computerID = 5;
-inline constexpr const int computerIDudp = 4;
-inline constexpr const int computerIDtcp = 5;
+inline constexpr const int computerID = 8;
+inline constexpr const int computerIDudp = 8;
+inline constexpr const int computerIDtcp = 9;
 
 inline int UdpID = 0; 
 inline int TcpID = 1; 

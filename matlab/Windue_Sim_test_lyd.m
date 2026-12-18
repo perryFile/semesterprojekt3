@@ -2,7 +2,7 @@ clear; clc; close all;
 
 %% Indlæs data
  
-data = readmatrix("data3.txt");
+data = readmatrix("dataMedStøj2.txt");
 data = data(:);
 
 
@@ -151,7 +151,7 @@ hSignal = plot(ax1,t,block,'LineWidth',1.5);
 
 xlabel(ax1,'Tid [s]');
 ylabel(ax1,'Amplitude');
-title(ax1,'Signal i tidsdomænet');
+title(ax1,'Signal in time domain');
 
 xlim(ax1,[t(1) t(end)]);
 
@@ -167,9 +167,9 @@ ax2 = subplot(2,1,2);
 
 hFFT = plot(ax2,f,magnitudes(1,:,1),'LineWidth',1.5);
 
-xlabel(ax2,'Frekvens [Hz]');
+xlabel(ax2,'Frequency [Hz]');
 ylabel(ax2,'Amplitude');
-title(ax2,'FFT af mikrofondata');
+title(ax2,'FFT');
 
 xlim(ax2,[0 2000]);
 
@@ -304,8 +304,8 @@ function playAnimation(button,slider,hSignal,hFFT,data, ...
                        ax1,ax2,WINDOW_SIZE,HOP_SIZE,fs,numBlocks)
 
     %% Afspilningsindstillinger
-    playbackSpeed = 2;  % Afspilningshastighed
-    FPS = 30;           % Grafiske opdateringer pr. sekund
+    playbackSpeed = 1;  % Afspilningshastighed
+    FPS = 120;           % Grafiske opdateringer pr. sekund
 
     if button.Value == 0
         button.String = 'Play';
